@@ -131,7 +131,7 @@ export function AboutModal({
               </div>
               <div className="kv-box">
                 <div className="kv-box__label">Версия</div>
-                <div className="kv-box__value">1.1.0</div>
+                <div className="kv-box__value">1.1.5</div>
               </div>
               <div className="kv-box">
                 <div className="kv-box__label">Разработчик</div>
