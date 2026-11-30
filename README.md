@@ -1,8 +1,4 @@
-<div align="center">
-
-![Помощник CCDPLANET](android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_mta.png)
-
-</div>
+![Помощник CCDPLANET](./logo.png)
 
 <h1 align="center">Помощник CCDPLANET</h1>
 
