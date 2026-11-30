@@ -1,29 +1,15 @@
-<<<<<<< HEAD
-![Помощник CCDPLANET](./logo.png)
-=======
-<p align="center">
-  <img src="android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_mta.png" alt="Помощник CCDPLANET" width="84" height="84" />
-</p>
->>>>>>> 6affba7e5433b972b58eb356b6ebd2be53e331f7
-
-<h1 align="center">Помощник CCDPLANET</h1>
-
 <p align="center">
   Карманный Android-справочник для игроков <strong>CCDPLANET MTA</strong> и <strong>GTA V CCD</strong>.
   <br />
   Версия <strong>1.1.0</strong> · Разработчик: <strong>chettaz0r1337</strong>
 </p>
-
 <p align="center">
   <a href="https://github.com/chettaz0r1337/ccdhelper/releases/latest">
     <strong>Скачать последнюю версию (APK)</strong>
   </a>
 </p>
-
 ---
-
 ## Возможности
-
 ### Режим `CCDPLANET MTA`
 - **Полная база техники и арсенала (247+ позиций):**
   - 214 автомобилей (включая 36 лимитированных)
@@ -41,34 +27,23 @@
   - **Таблица «Драг СФ»** (ТОП-50 автомобилей и ТОП-200 пилотов с фильтром по серверам)
   - **Избранное** (сохраняется локально на устройстве)
   - **Автообновление базы с телефона** раз в неделю напрямую с `kekplanet.ru`
-
 ### Режим `GTA V CCD`
 - Быстрое переключение сервера по нажатию на логотип (с автоматической сменой иконки приложения на рабочем столе в фоне).
 - Страница ЗБТ `CCDV` и быстрый переход к заявке.
-
 ---
-
 ## Установка на Android
-
 1. Перейдите в раздел [Releases](https://github.com/chettaz0r1337/ccdhelper/releases/latest).
 2. Скачайте файл `app-release.apk`.
 3. Установите APK на телефон (при необходимости разрешите установку из неизвестных источников).
-
 ---
-
 ## Сборка из исходников
-
 ```bash
 npm install
 npm run build
 npx cap sync android
 ```
-
 После этого откройте папку `android/` в **Android Studio** и выполните **Run** или **Build → Generate Signed App Bundle / APK**.
-
 ---
-
 ## Отказ от ответственности
-
 Проект **CCDPlanet** не является создателем, владельцем или официальным правообладателем данного приложения.  
 «Помощник CCDPLANET» — неофициальный фанатский справочник, созданный независимым разработчиком (**chettaz0r1337**). Источник данных: [kekplanet.ru](https://kekplanet.ru/).
