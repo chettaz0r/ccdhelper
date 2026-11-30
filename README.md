@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/ccd-logo.webp" alt="Помощник CCDPLANET" width="72" height="72" />
+  <img src="android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_mta.png" alt="Помощник CCDPLANET" width="84" height="84" />
 </p>
 
 <h1 align="center">Помощник CCDPLANET</h1>
