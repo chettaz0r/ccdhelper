@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { APP_VERSION, type AppUpdateInfo } from '../lib/appUpdate';
 import { getAutoSyncEnabled, setAutoSyncEnabled } from '../lib/liveSync';
 import { useAnimatedClose } from '../lib/useAnimatedClose';
 import { CloseIcon } from './Icons';
@@ -10,6 +11,10 @@ type AboutModalProps = {
   isSyncing: boolean;
   syncStatus: string | null;
   onSyncNow: () => void;
+  appUpdate: AppUpdateInfo | null;
+  isCheckingUpdate: boolean;
+  updateCheckMessage: string | null;
+  onCheckAppUpdate: () => void;
   onClose: () => void;
 };
 
@@ -19,6 +24,10 @@ export function AboutModal({
   isSyncing,
   syncStatus,
   onSyncNow,
+  appUpdate,
+  isCheckingUpdate,
+  updateCheckMessage,
+  onCheckAppUpdate,
   onClose,
 }: AboutModalProps) {
   const [autoSync, setAutoSync] = useState(getAutoSyncEnabled);
@@ -122,7 +131,7 @@ export function AboutModal({
 
           <section className="detail-section">
             <h3 className="detail-section__title">О приложении</h3>
-            <div className="kv-grid">
+            <div className="kv-grid" style={{ marginBottom: 10 }}>
               <div className="kv-box">
                 <div className="kv-box__label">Приложение</div>
                 <div className="kv-box__value" style={{ fontFamily: 'var(--font-sans)' }}>
@@ -131,7 +140,7 @@ export function AboutModal({
               </div>
               <div className="kv-box">
                 <div className="kv-box__label">Версия</div>
-                <div className="kv-box__value">1.1.5</div>
+                <div className="kv-box__value">{APP_VERSION}</div>
               </div>
               <div className="kv-box">
                 <div className="kv-box__label">Разработчик</div>
@@ -141,6 +150,35 @@ export function AboutModal({
                 <div className="kv-box__label">Источник данных</div>
                 <div className="kv-box__value">kekplanet.ru</div>
               </div>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <button
+                type="button"
+                className="icon-btn"
+                style={{ width: '100%', height: 44 }}
+                onClick={onCheckAppUpdate}
+                disabled={isCheckingUpdate}
+              >
+                {isCheckingUpdate ? 'Проверка GitHub...' : 'Проверить обновление APK (GitHub)'}
+              </button>
+
+              {appUpdate?.hasUpdate ? (
+                <button
+                  type="button"
+                  className="btn-primary"
+                  style={{ width: '100%' }}
+                  onClick={() => window.open(appUpdate.downloadUrl, '_blank', 'noopener,noreferrer')}
+                >
+                  Скачать v{appUpdate.latestVersion} (APK)
+                </button>
+              ) : null}
+
+              {updateCheckMessage ? (
+                <p className="about-text" aria-live="polite" style={{ fontSize: 13 }}>
+                  {updateCheckMessage}
+                </p>
+              ) : null}
             </div>
           </section>
 

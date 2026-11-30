@@ -28,6 +28,11 @@ import {
   SearchIcon,
   SlidersIcon,
 } from './components/Icons';
+import {
+  APP_VERSION,
+  checkGitHubAppUpdate,
+  type AppUpdateInfo,
+} from './lib/appUpdate';
 import { extractMaxSpeed, sortCatalogItems } from './lib/format';
 import { switchAppLauncherIcon } from './lib/launcherIcon';
 import {
@@ -134,8 +139,33 @@ export function App() {
   const [lastSyncAt, setLastSyncAt] = useState<number | null>(getLastSyncAt);
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncStatus, setSyncStatus] = useState<string | null>(null);
+  const [appUpdate, setAppUpdate] = useState<AppUpdateInfo | null>(null);
+  const [isCheckingUpdate, setIsCheckingUpdate] = useState(false);
+  const [updateCheckMessage, setUpdateCheckMessage] = useState<string | null>(null);
+  const [dismissedUpdateBanner, setDismissedUpdateBanner] = useState(false);
   const titleTapCount = useRef(0);
   const titleTapTimer = useRef<number | null>(null);
+
+  const handleCheckAppUpdate = async (silent = false) => {
+    if (isCheckingUpdate) return;
+    setIsCheckingUpdate(true);
+    if (!silent) setUpdateCheckMessage('Проверка релизов на GitHub...');
+    try {
+      const info = await checkGitHubAppUpdate();
+      setAppUpdate(info);
+      if (info.hasUpdate) {
+        setUpdateCheckMessage(`Доступна новая версия v${info.latestVersion}.`);
+      } else if (!silent) {
+        setUpdateCheckMessage(`У вас установлена последняя версия (${APP_VERSION}).`);
+      }
+    } catch {
+      if (!silent) {
+        setUpdateCheckMessage('Не удалось проверить (репозиторий приватный, нет релизов или сети).');
+      }
+    } finally {
+      setIsCheckingUpdate(false);
+    }
+  };
 
   const runSync = async () => {
     if (isSyncing) return;
@@ -163,6 +193,9 @@ export function App() {
   useEffect(() => {
     if (shouldRunWeeklySync()) {
       void runSync();
+    }
+    if (typeof navigator === 'undefined' || navigator.onLine) {
+      void handleCheckAppUpdate(true);
     }
   }, []);
 
@@ -585,6 +618,36 @@ export function App() {
       ) : (
         <>
           <main id="main" className="app-main">
+        {appUpdate?.hasUpdate && !dismissedUpdateBanner ? (
+          <div className="update-banner" role="region" aria-label="Доступно обновление приложения">
+            <div className="update-banner__text">
+              <strong>Доступна новая версия v{appUpdate.latestVersion}</strong>
+              <span>Нажмите «Скачать», чтобы установить свежий APK с GitHub.</span>
+            </div>
+            <div className="update-banner__actions">
+              <button
+                type="button"
+                className="btn-primary"
+                style={{ height: 36, padding: '0 14px', fontSize: 12 }}
+                onClick={() =>
+                  window.open(appUpdate.downloadUrl, '_blank', 'noopener,noreferrer')
+                }
+              >
+                Скачать
+              </button>
+              <button
+                type="button"
+                className="icon-btn"
+                style={{ minWidth: 36, minHeight: 36, padding: '0 8px' }}
+                aria-label="Скрыть уведомление"
+                onClick={() => setDismissedUpdateBanner(true)}
+              >
+                <CloseIcon size={14} />
+              </button>
+            </div>
+          </div>
+        ) : null}
+
         {filteredItems.length > 0 ? (
           <ul key={tab} className="catalog-list">
             {filteredItems.map((item) => (
@@ -754,6 +817,10 @@ export function App() {
           isSyncing={isSyncing}
           syncStatus={syncStatus}
           onSyncNow={() => void runSync()}
+          appUpdate={appUpdate}
+          isCheckingUpdate={isCheckingUpdate}
+          updateCheckMessage={updateCheckMessage}
+          onCheckAppUpdate={() => void handleCheckAppUpdate(false)}
           onClose={() => setShowAbout(false)}
         />
       ) : null}
