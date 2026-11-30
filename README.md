@@ -1,4 +1,10 @@
+<<<<<<< HEAD
 ![Помощник CCDPLANET](./logo.png)
+=======
+<p align="center">
+  <img src="android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_mta.png" alt="Помощник CCDPLANET" width="84" height="84" />
+</p>
+>>>>>>> 6affba7e5433b972b58eb356b6ebd2be53e331f7
 
 <h1 align="center">Помощник CCDPLANET</h1>
 
