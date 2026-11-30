@@ -157,7 +157,7 @@ export function ItemDetail({
             {item.category !== 'weapon' && item.category !== 'ammo' ? (
               <button
                 type="button"
-                className={isCompared ? 'icon-btn icon-btn--active' : 'icon-btn'}
+                className={isCompared ? 'icon-btn icon-btn--active detail-action-btn' : 'icon-btn detail-action-btn'}
                 onClick={() => onToggleCompare(item.id)}
                 aria-label={isCompared ? 'Убрать из сравнения' : 'Добавить к сравнению'}
                 aria-pressed={isCompared}
@@ -169,7 +169,7 @@ export function ItemDetail({
 
             <button
               type="button"
-              className={isFavorite ? 'icon-btn icon-btn--active' : 'icon-btn'}
+              className={isFavorite ? 'icon-btn icon-btn--active detail-action-btn' : 'icon-btn detail-action-btn'}
               onClick={() => onToggleFavorite(item.id)}
               aria-label={isFavorite ? 'Убрать из избранного' : 'Добавить в избранное'}
               aria-pressed={isFavorite}
@@ -180,6 +180,7 @@ export function ItemDetail({
           </div>
         </div>
 
+        <div className="detail-layout">
         {galleryImages.length > 0 ? (
           <div className="gallery">
             <div className="gallery__stage">
@@ -521,6 +522,7 @@ export function ItemDetail({
               </ul>
             </section>
           ) : null}
+        </div>
         </div>
       </div>
 

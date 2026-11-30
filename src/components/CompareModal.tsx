@@ -45,7 +45,7 @@ export function CompareModal({
       onClick={requestClose}
     >
       <div
-        className={isClosing ? 'sheet-panel sheet-panel--closing' : 'sheet-panel'}
+        className={isClosing ? 'sheet-panel sheet-panel--wide sheet-panel--closing' : 'sheet-panel sheet-panel--wide'}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="sheet-header">
