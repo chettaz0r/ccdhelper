@@ -1,0 +1,170 @@
+import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { useAnimatedClose } from '../lib/useAnimatedClose';
+import {
+  ChevronRightIcon,
+  CloseIcon,
+  GridIcon,
+  InfoIcon,
+  SlidersIcon,
+  TrophyIcon,
+} from './Icons';
+import type { ServerMode } from './ServerModal';
+
+type DrawerMenuProps = {
+  server: ServerMode;
+  totalItems: number;
+  onOpenDrag: () => void;
+  onOpenCatalog: () => void;
+  onOpenFilters: () => void;
+  onOpenAbout: () => void;
+  onClose: () => void;
+};
+
+export function DrawerMenu({
+  server,
+  totalItems,
+  onOpenDrag,
+  onOpenCatalog,
+  onOpenFilters,
+  onOpenAbout,
+  onClose,
+}: DrawerMenuProps) {
+  const { isClosing, requestClose } = useAnimatedClose(onClose, 200);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') requestClose();
+    };
+    const onNativeBack = (e: Event) => {
+      e.preventDefault();
+      requestClose();
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('ccdplanet:drawer-back', onNativeBack);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('ccdplanet:drawer-back', onNativeBack);
+    };
+  }, [requestClose]);
+
+  const pickAction = (action: () => void) => {
+    onClose();
+    action();
+  };
+
+  return createPortal(
+    <div
+      className={isClosing ? 'drawer-backdrop drawer-backdrop--closing' : 'drawer-backdrop'}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Меню приложения"
+      onClick={requestClose}
+    >
+      <aside
+        className={isClosing ? 'drawer-panel drawer-panel--closing' : 'drawer-panel'}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="drawer-header">
+          <div className="drawer-brand">
+            <img
+              src={server === 'gtav' ? '/ccd-gtav-logo.webp' : '/ccd-logo.webp'}
+              alt=""
+              width={28}
+              height={28}
+              className="drawer-brand__logo"
+            />
+            <div>
+              <div className="drawer-brand__title">
+                {server === 'gtav' ? 'GTA V CCD' : 'CCDPLANET MTA'}
+              </div>
+              <div className="drawer-brand__sub">
+                {server === 'gtav' ? 'Раздел ЗБТ · v1.1.0' : `База: ${totalItems} поз. · v1.1.0`}
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={requestClose}
+            aria-label="Закрыть меню"
+          >
+            <CloseIcon size={16} />
+          </button>
+        </div>
+
+        <nav className="drawer-nav" aria-label="Разделы меню">
+          {server === 'mta' ? (
+            <>
+              <button
+                type="button"
+                className="drawer-item"
+                onClick={() => pickAction(onOpenDrag)}
+              >
+                <span className="drawer-item__icon drawer-item__icon--accent">
+                  <TrophyIcon size={18} />
+                </span>
+                <span className="drawer-item__text">
+                  <span className="drawer-item__title">Таблица Драг СФ</span>
+                  <span className="drawer-item__desc">ТОП-50 авто и ТОП-200 пилотов</span>
+                </span>
+                <ChevronRightIcon size={14} />
+              </button>
+
+              <button
+                type="button"
+                className="drawer-item"
+                onClick={() => pickAction(onOpenCatalog)}
+              >
+                <span className="drawer-item__icon">
+                  <GridIcon size={18} />
+                </span>
+                <span className="drawer-item__text">
+                  <span className="drawer-item__title">Каталог автосалонов</span>
+                  <span className="drawer-item__desc">11 салонов и лимитированные авто</span>
+                </span>
+                <ChevronRightIcon size={14} />
+              </button>
+
+              <button
+                type="button"
+                className="drawer-item"
+                onClick={() => pickAction(onOpenFilters)}
+              >
+                <span className="drawer-item__icon">
+                  <SlidersIcon size={18} />
+                </span>
+                <span className="drawer-item__text">
+                  <span className="drawer-item__title">Фильтры и CCDTaxi</span>
+                  <span className="drawer-item__desc">Бюджет, скорость, класс такси</span>
+                </span>
+                <ChevronRightIcon size={14} />
+              </button>
+            </>
+          ) : null}
+
+          <button
+            type="button"
+            className="drawer-item"
+            onClick={() => pickAction(onOpenAbout)}
+          >
+            <span className="drawer-item__icon">
+              <InfoIcon size={18} />
+            </span>
+            <span className="drawer-item__text">
+              <span className="drawer-item__title">О приложении и правила</span>
+              <span className="drawer-item__desc">Обновление базы, соглашение, cookie</span>
+            </span>
+            <ChevronRightIcon size={14} />
+          </button>
+        </nav>
+
+        <div className="drawer-footer">
+          <div>Разработчик: chettaz0r1337</div>
+          <div>Неофициальный справочник</div>
+        </div>
+      </aside>
+    </div>,
+    document.body
+  );
+}

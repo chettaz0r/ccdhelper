@@ -1,0 +1,23 @@
+# Dependencies & build output
+node_modules/
+dist/
+.vite/
+
+# Android / Gradle / Capacitor build artifacts
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/build/
+android/local.properties
+android/.idea/
+
+# Signing keys & compiled binaries (never commit keys)
+*.jks
+*.keystore
+*.apk
+*.aab
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
