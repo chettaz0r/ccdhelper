@@ -16,7 +16,11 @@
   </a>
 </p>
 
----
+<p align="center">
+  <a href="https://www.virustotal.com/gui/file/36bb99e93ff72c4bcf5cbfb5947d219a7eb6f2be965b13b48e7790b6258485ef">
+    <strong>Ссылка на VirusTotal</strong>
+  </a>
+</p>
 
 ## Возможности
 
