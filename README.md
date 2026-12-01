@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.virustotal.com/gui/url/7db088e65ba8f12f574e3107a18b17d92954053db75f1a1e4bef877350786d4b">
+  <a href="https://www.virustotal.com/gui/file/36bb99e93ff72c4bcf5cbfb5947d219a7eb6f2be965b13b48e7790b6258485ef">
     <strong>Ссылка на VirusTotal</strong>
   </a>
 </p>
