@@ -1,8 +1,8 @@
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
 
-export const APP_VERSION = '1.2.0';
+export const APP_VERSION = '1.2.2';
 const GITHUB_LATEST_RELEASE_URL =
-  'https://api.github.com/repos/chettaz0r1337/ccdhelper/releases/latest';
+  'https://api.github.com/repos/chettaz0r/ccdhelper/releases/latest';
 
 export type AppUpdateInfo = {
   hasUpdate: boolean;
@@ -76,7 +76,7 @@ export async function checkGitHubAppUpdate(): Promise<AppUpdateInfo> {
     (a.name ?? '').toLowerCase().endsWith('.apk')
   );
   const releaseUrl =
-    payload.html_url ?? 'https://github.com/chettaz0r1337/ccdhelper/releases/latest';
+    payload.html_url ?? 'https://github.com/chettaz0r/ccdhelper/releases/latest';
   const downloadUrl = apkAsset?.browser_download_url ?? releaseUrl;
 
   return {

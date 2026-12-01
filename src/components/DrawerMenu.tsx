@@ -79,7 +79,7 @@ export function DrawerMenu({
                 {server === 'gtav' ? 'GTA V CCD' : 'CCDPLANET MTA'}
               </div>
               <div className="drawer-brand__sub">
-                {server === 'gtav' ? 'Раздел ЗБТ · v1.2.0' : `База: ${totalItems} поз. · v1.2.0`}
+                {server === 'gtav' ? 'Раздел ЗБТ · v1.2.2' : `База: ${totalItems} поз. · v1.2.2`}
               </div>
             </div>
           </div>

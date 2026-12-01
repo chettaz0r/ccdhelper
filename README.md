@@ -7,11 +7,11 @@
 <p align="center">
   Карманный Android-справочник для игроков <strong>CCDPLANET MTA</strong> и <strong>GTA V CCD</strong>.
   <br />
-  Версия <strong>1.2.0</strong> · Разработчик: <strong>chettaz0r1337</strong>
+  Версия <strong>1.2.2</strong> · Разработчик: <strong>chettaz0r1337</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/chettaz0r1337/ccdhelper/releases/latest">
+  <a href="https://github.com/chettaz0r/ccdhelper/releases/latest">
     <strong>Скачать последнюю версию (APK)</strong>
   </a>
 </p>
@@ -46,7 +46,7 @@
 
 ## Установка на Android
 
-1. Перейдите в раздел [Releases](https://github.com/chettaz0r1337/ccdhelper/releases/latest).
+1. Перейдите в раздел [Releases](https://github.com/chettaz0r/ccdhelper/releases/latest).
 2. Скачайте файл `app-release.apk`.
 3. Установите APK на телефон (при необходимости разрешите установку из неизвестных источников).
 
