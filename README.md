@@ -1,5 +1,5 @@
 <p align="center">
-  <img width="140" height="140" alt="logo" src="https://github.com/user-attachments/assets/60714d6d-46d9-4697-b1bd-88b56cbdd65d" />
+<img width="140" height="140" alt="logo" src="https://github.com/user-attachments/assets/cd0a45e3-0032-40f8-9fa7-4873880bf179" />
 </p>
 
 <h1 align="center">Помощник CCDPLANET</h1>
