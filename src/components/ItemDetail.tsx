@@ -1,16 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
 import { formatRubles, getCategoryLabel } from '../lib/format';
 import type { CatalogItem } from '../types/catalog';
-import { ArrowLeftIcon, BookmarkIcon, ChevronRightIcon, ScaleIcon } from './Icons';
+import type { PlateEntry } from '../types/garage';
+import {
+  ArrowLeftIcon,
+  BookmarkIcon,
+  ChevronRightIcon,
+  GarageIcon,
+  ScaleIcon,
+} from './Icons';
 import { ImageLightbox } from './ImageLightbox';
+import { LicensePlate } from './LicensePlate';
 
 type ItemDetailProps = {
   item: CatalogItem;
   allItems: CatalogItem[];
   isFavorite: boolean;
   isCompared: boolean;
+  isInGarage: boolean;
+  garageNote: string;
+  assignedPlate: PlateEntry | null;
   onToggleFavorite: (id: string) => void;
   onToggleCompare: (id: string) => void;
+  onToggleGarage: (id: string) => void;
+  onUpdateGarageNote: (id: string, note: string) => void;
+  onEditPlate: (itemId: string, existingPlate: PlateEntry | null) => void;
   onClose: () => void;
   onNavigateItem: (item: CatalogItem) => void;
 };
@@ -20,8 +34,14 @@ export function ItemDetail({
   allItems,
   isFavorite,
   isCompared,
+  isInGarage,
+  garageNote,
+  assignedPlate,
   onToggleFavorite,
   onToggleCompare,
+  onToggleGarage,
+  onUpdateGarageNote,
+  onEditPlate,
   onClose,
   onNavigateItem,
 }: ItemDetailProps) {
@@ -155,16 +175,28 @@ export function ItemDetail({
 
           <div style={{ display: 'flex', gap: 6 }}>
             {item.category !== 'weapon' && item.category !== 'ammo' ? (
-              <button
-                type="button"
-                className={isCompared ? 'icon-btn icon-btn--active detail-action-btn' : 'icon-btn detail-action-btn'}
-                onClick={() => onToggleCompare(item.id)}
-                aria-label={isCompared ? 'Убрать из сравнения' : 'Добавить к сравнению'}
-                aria-pressed={isCompared}
-              >
-                <ScaleIcon size={18} />
-                <span>{isCompared ? 'В сравн.' : 'Сравнить'}</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  className={isInGarage ? 'icon-btn icon-btn--active detail-action-btn' : 'icon-btn detail-action-btn'}
+                  onClick={() => onToggleGarage(item.id)}
+                  aria-label={isInGarage ? 'Убрать из гаража' : 'Добавить в гараж'}
+                  aria-pressed={isInGarage}
+                >
+                  <GarageIcon size={18} />
+                  <span>{isInGarage ? 'В гараже' : 'В гараж'}</span>
+                </button>
+                <button
+                  type="button"
+                  className={isCompared ? 'icon-btn icon-btn--active detail-action-btn' : 'icon-btn detail-action-btn'}
+                  onClick={() => onToggleCompare(item.id)}
+                  aria-label={isCompared ? 'Убрать из сравнения' : 'Добавить к сравнению'}
+                  aria-pressed={isCompared}
+                >
+                  <ScaleIcon size={18} />
+                  <span>{isCompared ? 'В сравн.' : 'Сравнить'}</span>
+                </button>
+              </>
             ) : null}
 
             <button
@@ -205,6 +237,21 @@ export function ItemDetail({
                 <span className="gallery__counter" aria-hidden="true">
                   {activeImgIdx + 1} / {galleryImages.length}
                 </span>
+              ) : null}
+              {assignedPlate ? (
+                <button
+                  type="button"
+                  className="gallery__plate-overlay"
+                  onClick={() => onEditPlate(item.id, assignedPlate)}
+                  aria-label="Изменить номер на машине"
+                >
+                  <LicensePlate
+                    type={assignedPlate.type}
+                    text={assignedPlate.text}
+                    region={assignedPlate.region}
+                    className="license-plate--detail-overlay"
+                  />
+                </button>
               ) : null}
             </div>
             {galleryImages.length > 1 ? (
@@ -250,6 +297,50 @@ export function ItemDetail({
             <section className="detail-section">
               <h2 className="detail-section__title">Статус серии</h2>
               <p style={{ margin: 0, fontSize: 14 }}>{item.limitedNote}</p>
+            </section>
+          ) : null}
+
+          {item.category !== 'weapon' && item.category !== 'ammo' ? (
+            <section className="detail-section">
+              <h2 className="detail-section__title">Мой гараж и номер</h2>
+              {assignedPlate ? (
+                <div className="detail-plate-wrap">
+                  <LicensePlate
+                    type={assignedPlate.type}
+                    text={assignedPlate.text}
+                    region={assignedPlate.region}
+                    className="license-plate--medium"
+                  />
+                </div>
+              ) : null}
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  style={{ width: '100%', height: 44 }}
+                  onClick={() => onEditPlate(item.id, assignedPlate)}
+                >
+                  {assignedPlate ? 'Изменить номер на машине' : 'Поставить номер на машину'}
+                </button>
+
+                {isInGarage ? (
+                  <div>
+                    <label htmlFor="garage-note-input" className="field-label">
+                      Заметка в гараже (чип, винил, цена покупки)
+                    </label>
+                    <input
+                      id="garage-note-input"
+                      type="text"
+                      className="plate-input"
+                      maxLength={80}
+                      placeholder="Например: ФК, драг-чип, куплена за 12 млн"
+                      value={garageNote}
+                      onChange={(e) => onUpdateGarageNote(item.id, e.target.value)}
+                    />
+                  </div>
+                ) : null}
+              </div>
             </section>
           ) : null}
 

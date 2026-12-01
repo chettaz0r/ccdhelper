@@ -6,6 +6,7 @@ import {
   CloseIcon,
   GridIcon,
   InfoIcon,
+  PlateIcon,
   SlidersIcon,
   TrophyIcon,
 } from './Icons';
@@ -17,6 +18,7 @@ type DrawerMenuProps = {
   onOpenDrag: () => void;
   onOpenCatalog: () => void;
   onOpenFilters: () => void;
+  onOpenPlates: () => void;
   onOpenAbout: () => void;
   onClose: () => void;
 };
@@ -27,6 +29,7 @@ export function DrawerMenu({
   onOpenDrag,
   onOpenCatalog,
   onOpenFilters,
+  onOpenPlates,
   onOpenAbout,
   onClose,
 }: DrawerMenuProps) {
@@ -79,7 +82,7 @@ export function DrawerMenu({
                 {server === 'gtav' ? 'GTA V CCD' : 'CCDPLANET MTA'}
               </div>
               <div className="drawer-brand__sub">
-                {server === 'gtav' ? 'Раздел ЗБТ · v1.2.3' : `База: ${totalItems} поз. · v1.2.3`}
+                {server === 'gtav' ? 'Раздел ЗБТ · v1.3.3' : `База: ${totalItems} поз. · v1.3.3`}
               </div>
             </div>
           </div>
@@ -137,6 +140,21 @@ export function DrawerMenu({
                 <span className="drawer-item__text">
                   <span className="drawer-item__title">Фильтры и CCDTaxi</span>
                   <span className="drawer-item__desc">Бюджет, скорость, класс такси</span>
+                </span>
+                <ChevronRightIcon size={14} />
+              </button>
+
+              <button
+                type="button"
+                className="drawer-item"
+                onClick={() => pickAction(onOpenPlates)}
+              >
+                <span className="drawer-item__icon">
+                  <PlateIcon size={18} />
+                </span>
+                <span className="drawer-item__text">
+                  <span className="drawer-item__title">Мои номера</span>
+                  <span className="drawer-item__desc">Коллекция и номера на авто</span>
                 </span>
                 <ChevronRightIcon size={14} />
               </button>

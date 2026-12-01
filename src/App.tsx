@@ -8,6 +8,8 @@ import { CompareModal } from './components/CompareModal';
 import { DragModal } from './components/DragModal';
 import { DrawerMenu } from './components/DrawerMenu';
 import { ImageLightbox } from './components/ImageLightbox';
+import { LicensePlate } from './components/LicensePlate';
+import { PlateEditorModal } from './components/PlateEditorModal';
 import { ServerModal, type ServerMode } from './components/ServerModal';
 import {
   DEFAULT_CAR_FILTERS,
@@ -17,11 +19,11 @@ import {
 import { ItemCard } from './components/ItemCard';
 import { ItemDetail } from './components/ItemDetail';
 import {
-  BookmarkIcon,
   CarIcon,
   CloseIcon,
   CompassIcon,
   CrosshairIcon,
+  GarageIcon,
   MenuIcon,
   ScaleIcon,
   SearchIcon,
@@ -31,7 +33,8 @@ import {
   checkGitHubAppUpdate,
   type AppUpdateInfo,
 } from './lib/appUpdate';
-import { extractMaxSpeed, sortCatalogItems } from './lib/format';
+import { extractMaxSpeed, formatRubles, sortCatalogItems } from './lib/format';
+import { loadGarage, loadPlates, saveGarage, savePlates } from './lib/garageStorage';
 import { switchAppLauncherIcon } from './lib/launcherIcon';
 import {
   getLastSyncAt,
@@ -40,6 +43,7 @@ import {
   syncCatalogFromSite,
 } from './lib/liveSync';
 import type { CatalogItem, MainTab, SortOption } from './types/catalog';
+import type { GarageEntry, PlateEntry } from './types/garage';
 
 const BASE_CATALOG: CatalogItem[] = rawCatalog as CatalogItem[];
 const FAVORITES_KEY = 'ccdplanet_favorites_v1';
@@ -112,6 +116,13 @@ export function App() {
   const [transportFilter, setTransportFilter] = useState<'all' | 'moto' | 'heli' | 'boat'>('all');
   const [arsenalFilter, setArsenalFilter] = useState<'all' | 'weapon' | 'ammo'>('all');
   const [favorites, setFavorites] = useState<string[]>(loadFavorites);
+  const [garage, setGarage] = useState<GarageEntry[]>(loadGarage);
+  const [plates, setPlates] = useState<PlateEntry[]>(loadPlates);
+  const [garageSubTab, setGarageSubTab] = useState<'garage' | 'plates' | 'favorites'>('garage');
+  const [plateEditorState, setPlateEditorState] = useState<{
+    plate: PlateEntry | null;
+    defaultItemId: string | null;
+  } | null>(null);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [carFilters, setCarFilters] = useState<CarFilterState>(DEFAULT_CAR_FILTERS);
   const [selectedItem, setSelectedItem] = useState<CatalogItem | null>(null);
@@ -221,6 +232,14 @@ export function App() {
   }, [favorites]);
 
   useEffect(() => {
+    saveGarage(garage);
+  }, [garage]);
+
+  useEffect(() => {
+    savePlates(plates);
+  }, [plates]);
+
+  useEffect(() => {
     const handlePopState = () => {
       setSelectedItem(null);
       setShowCatalog(false);
@@ -239,6 +258,7 @@ export function App() {
     showAbout,
     showDrawer,
     showServerModal,
+    plateEditorState,
   });
   overlayStateRef.current = {
     selectedItem,
@@ -249,6 +269,7 @@ export function App() {
     showAbout,
     showDrawer,
     showServerModal,
+    plateEditorState,
   };
 
   useEffect(() => {
@@ -256,6 +277,10 @@ export function App() {
     const listenerPromise = CapApp.addListener('backButton', () => {
       const s = overlayStateRef.current;
 
+      if (s.plateEditorState) {
+        setPlateEditorState(null);
+        return;
+      }
       if (s.showServerModal) {
         setShowServerModal(false);
         return;
@@ -318,6 +343,80 @@ export function App() {
     );
   };
 
+  const toggleGarage = (id: string) => {
+    setGarage((prev) => {
+      if (prev.some((g) => g.itemId === id)) {
+        return prev.filter((g) => g.itemId !== id);
+      }
+      return [{ itemId: id, note: '', addedAt: Date.now() }, ...prev];
+    });
+  };
+
+  const updateGarageNote = (id: string, note: string) => {
+    setGarage((prev) =>
+      prev.map((g) => (g.itemId === id ? { ...g, note } : g))
+    );
+  };
+
+  const handleSavePlate = (saved: PlateEntry) => {
+    setPlates((prev) => {
+      // Ensure one car holds at most one active plate if assigned
+      const cleaned = saved.assignedItemId
+        ? prev.map((p) =>
+            p.id !== saved.id && p.assignedItemId === saved.assignedItemId
+              ? { ...p, assignedItemId: null }
+              : p
+          )
+        : prev;
+      const exists = cleaned.some((p) => p.id === saved.id);
+      if (exists) {
+        return cleaned.map((p) => (p.id === saved.id ? saved : p));
+      }
+      return [saved, ...cleaned];
+    });
+  };
+
+  const handleDeletePlate = (id: string) => {
+    setPlates((prev) => prev.filter((p) => p.id !== id));
+  };
+
+  const plateByItemId = useMemo(() => {
+    const map = new Map<string, PlateEntry>();
+    for (const p of plates) {
+      if (p.assignedItemId) map.set(p.assignedItemId, p);
+    }
+    return map;
+  }, [plates]);
+
+  const garageById = useMemo(() => {
+    const map = new Map<string, GarageEntry>();
+    for (const g of garage) {
+      map.set(g.itemId, g);
+    }
+    return map;
+  }, [garage]);
+
+  const garageTotals = useMemo(() => {
+    let totalPrice = 0;
+    let totalRecycling = 0;
+    for (const g of garage) {
+      const item = catalogItems.find((i) => i.id === g.itemId);
+      if (item) {
+        totalPrice += item.priceRub ?? 0;
+        totalRecycling += item.recyclingRub ?? 0;
+      }
+    }
+    return { count: garage.length, totalPrice, totalRecycling };
+  }, [garage, catalogItems]);
+
+  const vehiclesList = useMemo(
+    () =>
+      catalogItems
+        .filter((i) => i.category === 'car' || i.category === 'moto')
+        .sort((a, b) => a.name.localeCompare(b.name, 'ru')),
+    [catalogItems]
+  );
+
   const toggleCompare = (id: string) => {
     setCompareIds((prev) => {
       if (prev.includes(id)) return prev.filter((item) => item !== id);
@@ -366,7 +465,13 @@ export function App() {
         if (!['weapon', 'ammo'].includes(item.category)) return false;
         if (arsenalFilter !== 'all' && item.category !== arsenalFilter) return false;
       } else if (tab === 'favorites') {
-        if (!favorites.includes(item.id)) return false;
+        if (garageSubTab === 'garage') {
+          if (!garageById.has(item.id)) return false;
+        } else if (garageSubTab === 'favorites') {
+          if (!favorites.includes(item.id)) return false;
+        } else {
+          return false;
+        }
       }
 
       if (!q) return true;
@@ -395,6 +500,8 @@ export function App() {
     transportFilter,
     arsenalFilter,
     favorites,
+    garageSubTab,
+    garageById,
   ]);
 
   const resetFilters = () => {
@@ -548,6 +655,35 @@ export function App() {
               ))}
             </div>
           ) : null}
+
+          {tab === 'favorites' ? (
+            <div className="chips-scroll" role="group" aria-label="Разделы гаража">
+              <button
+                type="button"
+                className="chip-btn"
+                aria-pressed={garageSubTab === 'garage'}
+                onClick={() => setGarageSubTab('garage')}
+              >
+                В гараже ({garage.length})
+              </button>
+              <button
+                type="button"
+                className="chip-btn"
+                aria-pressed={garageSubTab === 'plates'}
+                onClick={() => setGarageSubTab('plates')}
+              >
+                Мои номера ({plates.length})
+              </button>
+              <button
+                type="button"
+                className="chip-btn"
+                aria-pressed={garageSubTab === 'favorites'}
+                onClick={() => setGarageSubTab('favorites')}
+              >
+                Избранное ({favorites.length})
+              </button>
+            </div>
+          ) : null}
         </div>
         ) : null}
       </header>
@@ -612,20 +748,116 @@ export function App() {
           </div>
         ) : null}
 
-        {filteredItems.length > 0 ? (
-          <ul key={tab} className="catalog-list">
+        {tab === 'favorites' && garageSubTab === 'garage' && garageTotals.count > 0 ? (
+          <section className="garage-summary" aria-label="Сводка гаража">
+            <div className="kv-box">
+              <div className="kv-box__label">Машин в гараже</div>
+              <div className="kv-box__value">{garageTotals.count}</div>
+            </div>
+            <div className="kv-box">
+              <div className="kv-box__label">Общая стоимость</div>
+              <div className="kv-box__value">{formatRubles(garageTotals.totalPrice)}</div>
+            </div>
+            <div className="kv-box">
+              <div className="kv-box__label">Возврат за утиль</div>
+              <div className="kv-box__value kv-box__value--good">
+                {formatRubles(garageTotals.totalRecycling)}
+              </div>
+            </div>
+          </section>
+        ) : null}
+
+        {tab === 'favorites' && garageSubTab === 'plates' ? (
+          <div className="plates-section">
+            <button
+              type="button"
+              className="btn-primary"
+              style={{ width: '100%', marginBottom: 12 }}
+              onClick={() => setPlateEditorState({ plate: null, defaultItemId: null })}
+            >
+              + Добавить номер
+            </button>
+
+            {plates.length > 0 ? (
+              <div className="plates-grid">
+                {plates.map((plate) => {
+                  const assignedCar = plate.assignedItemId
+                    ? catalogItems.find((i) => i.id === plate.assignedItemId)
+                    : undefined;
+                  return (
+                    <div key={plate.id} className="plate-collection-card">
+                      <button
+                        type="button"
+                        className="plate-collection-card__preview"
+                        onClick={() =>
+                          setPlateEditorState({ plate, defaultItemId: plate.assignedItemId })
+                        }
+                        aria-label={`Редактировать номер ${plate.text}`}
+                      >
+                        <LicensePlate
+                          type={plate.type}
+                          text={plate.text}
+                          region={plate.region}
+                          className="license-plate--medium"
+                        />
+                      </button>
+                      <div className="plate-collection-card__meta">
+                        <div className="plate-collection-card__car">
+                          {assignedCar ? (
+                            <button
+                              type="button"
+                              className="drag-car-btn"
+                              onClick={() => openItemDetail(assignedCar)}
+                            >
+                              {assignedCar.name}
+                            </button>
+                          ) : (
+                            <span style={{ color: 'var(--ink-subtle)' }}>В коллекции (без авто)</span>
+                          )}
+                        </div>
+                        {plate.note ? (
+                          <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>{plate.note}</div>
+                        ) : null}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="empty-state">
+                <h2 className="empty-state__title">Номеров пока нет</h2>
+                <p className="empty-state__desc">
+                  Добавляйте свои номера (РФ, BY, KZ, именные) и ставьте их прямо на машины в гараже.
+                </p>
+              </div>
+            )}
+          </div>
+        ) : filteredItems.length > 0 ? (
+          <ul key={`${tab}-${garageSubTab}`} className="catalog-list">
             {filteredItems.map((item) => (
-              <ItemCard key={item.id} item={item} onSelect={openItemDetail} />
+              <ItemCard
+                key={item.id}
+                item={item}
+                plate={plateByItemId.get(item.id) ?? null}
+                isInGarage={garageById.has(item.id)}
+                onSelect={openItemDetail}
+              />
             ))}
           </ul>
         ) : (
           <div className="empty-state">
             <h2 className="empty-state__title">
-              {tab === 'favorites' ? 'В избранном пока пусто' : 'Ничего не найдено'}
+              {tab === 'favorites'
+                ? garageSubTab === 'garage'
+                  ? 'В гараже пока пусто'
+                  : 'В избранном пока пусто'
+                : 'Ничего не найдено'}
             </h2>
             <p className="empty-state__desc">
               {tab === 'favorites'
-                ? 'Сохраняйте автомобили и оружие, чтобы быстро сравнивать цены, скорость и тюнинг.'
+                ? garageSubTab === 'garage'
+                  ? 'Откройте карточку машины и нажмите «В гараж», чтобы вести учёт стоимости, заметок и номеров.'
+                  : 'Сохраняйте автомобили и оружие, чтобы быстро сравнивать цены, скорость и тюнинг.'
                 : 'Попробуйте изменить поисковый запрос или сбросить активные фильтры.'}
             </p>
             {tab === 'favorites' ? (
@@ -710,8 +942,8 @@ export function App() {
           aria-current={tab === 'favorites' ? 'page' : undefined}
           onClick={() => setTab('favorites')}
         >
-          <BookmarkIcon size={20} filled={tab === 'favorites'} />
-          <span>Избранное</span>
+          <GarageIcon size={20} />
+          <span>Гараж</span>
         </button>
       </nav>
         </>
@@ -723,8 +955,16 @@ export function App() {
           allItems={catalogItems}
           isFavorite={favorites.includes(selectedItem.id)}
           isCompared={compareIds.includes(selectedItem.id)}
+          isInGarage={garageById.has(selectedItem.id)}
+          garageNote={garageById.get(selectedItem.id)?.note ?? ''}
+          assignedPlate={plateByItemId.get(selectedItem.id) ?? null}
           onToggleFavorite={toggleFavorite}
           onToggleCompare={toggleCompare}
+          onToggleGarage={toggleGarage}
+          onUpdateGarageNote={updateGarageNote}
+          onEditPlate={(itemId, existing) =>
+            setPlateEditorState({ plate: existing, defaultItemId: itemId })
+          }
           onClose={closeItemDetail}
           onNavigateItem={openItemDetail}
         />
@@ -807,8 +1047,24 @@ export function App() {
             setTab('cars');
             setShowFilters(true);
           }}
+          onOpenPlates={() => {
+            setServer('mta');
+            setTab('favorites');
+            setGarageSubTab('plates');
+          }}
           onOpenAbout={() => setShowAbout(true)}
           onClose={() => setShowDrawer(false)}
+        />
+      ) : null}
+
+      {plateEditorState ? (
+        <PlateEditorModal
+          initialPlate={plateEditorState.plate}
+          defaultAssignedItemId={plateEditorState.defaultItemId}
+          vehicles={vehiclesList}
+          onSave={handleSavePlate}
+          onDelete={handleDeletePlate}
+          onClose={() => setPlateEditorState(null)}
         />
       ) : null}
 

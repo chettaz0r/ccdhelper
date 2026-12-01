@@ -152,3 +152,21 @@ export function MenuIcon({ size = 20 }: IconProps) {
     </svg>
   );
 }
+
+export function GarageIcon({ size = 18 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" strokeLinejoin="miter" aria-hidden="true" role="img">
+      <path d="M2.5 8.5L10 3l7.5 5.5V17h-2.5v-6.5h-10V17H2.5V8.5z" />
+      <path d="M7.5 13h5M7.5 15.5h5" />
+    </svg>
+  );
+}
+
+export function PlateIcon({ size = 18 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" aria-hidden="true" role="img">
+      <rect x="2" y="5.5" width="16" height="9" rx="1" />
+      <path d="M14 5.5v9M5 10h6" />
+    </svg>
+  );
+}

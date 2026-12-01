@@ -1,12 +1,16 @@
 import { formatRubles, getCategoryLabel, getDisplaySpeed } from '../lib/format';
 import type { CatalogItem } from '../types/catalog';
+import type { PlateEntry } from '../types/garage';
+import { LicensePlate } from './LicensePlate';
 
 type ItemCardProps = {
   item: CatalogItem;
+  plate?: PlateEntry | null;
+  isInGarage?: boolean;
   onSelect: (item: CatalogItem) => void;
 };
 
-export function ItemCard({ item, onSelect }: ItemCardProps) {
+export function ItemCard({ item, plate, isInGarage, onSelect }: ItemCardProps) {
   const imageSrc = item.thumbnail ?? item.images[0] ?? '';
   const speedText = getDisplaySpeed(item);
   const isContain = item.category === 'weapon' || item.category === 'ammo';
@@ -38,15 +42,28 @@ export function ItemCard({ item, onSelect }: ItemCardProps) {
             />
           ) : null}
           <div className="item-card__badge-row">
-            {item.isLimited ? (
-              <span className="badge badge--limited">Лимитированный</span>
-            ) : (
-              <span />
-            )}
+            <div style={{ display: 'flex', gap: 4 }}>
+              {item.isLimited ? (
+                <span className="badge badge--limited">Лимитированный</span>
+              ) : null}
+              {isInGarage ? (
+                <span className="badge badge--accent">В гараже</span>
+              ) : null}
+            </div>
             {item.rating ? (
               <span className="badge">{item.rating.score.toFixed(1)}</span>
             ) : null}
           </div>
+          {plate ? (
+            <div className="item-card__plate-overlay">
+              <LicensePlate
+                type={plate.type}
+                text={plate.text}
+                region={plate.region}
+                className="license-plate--card"
+              />
+            </div>
+          ) : null}
         </div>
 
         <div className="item-card__body">

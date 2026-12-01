@@ -1,6 +1,6 @@
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
 
-export const APP_VERSION = '1.2.3';
+export const APP_VERSION = '1.3.3';
 const GITHUB_LATEST_RELEASE_URL =
   'https://api.github.com/repos/chettaz0r/ccdhelper/releases/latest';
 
