@@ -15,10 +15,10 @@
     <strong>Скачать последнюю версию (APK)</strong>
   </a>
 </p>
+
 <p align="center">
-  <a href="https://github.com/chettaz0r/ccdhelper/releases/latest">
+  <a href="https://www.virustotal.com/gui/url/7db088e65ba8f12f574e3107a18b17d92954053db75f1a1e4bef877350786d4b">
     <strong>Ссылка на VirusTotal</strong>
-[VirusTotal](https://www.virustotal.com/gui/url/7db088e65ba8f12f574e3107a18b17d92954053db75f1a1e4bef877350786d4b)
   </a>
 </p>
 ---
