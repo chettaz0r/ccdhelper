@@ -7,7 +7,7 @@
 <p align="center">
   Карманный Android-справочник для игроков <strong>CCDPLANET MTA</strong> и <strong>GTA V CCD</strong>.
   <br />
-  Версия <strong>1.2.2</strong> · Разработчик: <strong>chettaz0r1337</strong>
+  Версия <strong>1.2.3</strong> · Разработчик: <strong>chettaz0r1337</strong>
 </p>
 
 <p align="center">

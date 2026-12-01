@@ -22,11 +22,9 @@ import {
   CloseIcon,
   CompassIcon,
   CrosshairIcon,
-  GridIcon,
   MenuIcon,
   ScaleIcon,
   SearchIcon,
-  SlidersIcon,
 } from './components/Icons';
 import {
   APP_VERSION,
@@ -336,13 +334,6 @@ export function App() {
     [compareIds, catalogItems]
   );
 
-  const activeFiltersCount =
-    (carFilters.maxPriceRub !== null ? 1 : 0) +
-    (carFilters.minSpeed !== null ? 1 : 0) +
-    (carFilters.taxiClass !== 'Все' ? 1 : 0) +
-    (carFilters.onlyWithKits ? 1 : 0) +
-    (carFilters.onlyWithVinyls ? 1 : 0);
-
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
 
@@ -484,33 +475,6 @@ export function App() {
                 </button>
               ) : null}
             </div>
-
-            {tab === 'cars' ? (
-              <>
-                <button
-                  type="button"
-                  className={
-                    activeFiltersCount > 0
-                      ? 'icon-btn icon-btn--active catalog-trigger-btn'
-                      : 'icon-btn catalog-trigger-btn'
-                  }
-                  onClick={() => setShowFilters(true)}
-                  aria-label="Расширенные фильтры и CCDTaxi"
-                >
-                  <SlidersIcon size={18} />
-                  {activeFiltersCount > 0 ? <span>{activeFiltersCount}</span> : null}
-                </button>
-                <button
-                  type="button"
-                  className="icon-btn catalog-trigger-btn"
-                  onClick={() => setShowCatalog(true)}
-                  aria-label="Открыть каталог автосалонов"
-                >
-                  <GridIcon size={18} />
-                  <span>Каталог</span>
-                </button>
-              </>
-            ) : null}
 
             <label htmlFor="catalog-sort" className="sr-only">
               Сортировка
