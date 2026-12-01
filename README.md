@@ -21,7 +21,6 @@
     <strong>Ссылка на VirusTotal</strong>
   </a>
 </p>
----
 
 ## Возможности
 
