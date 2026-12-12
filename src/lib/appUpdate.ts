@@ -1,8 +1,58 @@
-import { Capacitor, CapacitorHttp } from '@capacitor/core';
+import { Capacitor, CapacitorHttp, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 
-export const APP_VERSION = '1.3.3';
+export const APP_VERSION = '1.3.5';
 const GITHUB_LATEST_RELEASE_URL =
   'https://api.github.com/repos/chettaz0r/ccdhelper/releases/latest';
+
+type AppUpdateNativePlugin = {
+  downloadAndInstall(options: { url: string }): Promise<{
+    started: boolean;
+    needsPermission?: boolean;
+    alreadyDownloading?: boolean;
+  }>;
+  setSystemBarsTheme(options: { theme: 'dark' | 'light' }): Promise<void>;
+  addListener(
+    eventName: 'updateProgress',
+    listenerFunc: (data: { progress: number; downloadedBytes: number; totalBytes: number }) => void
+  ): Promise<PluginListenerHandle>;
+};
+
+const AppUpdateNative = registerPlugin<AppUpdateNativePlugin>('AppUpdate');
+
+export async function setNativeSystemBarsTheme(theme: 'dark' | 'light'): Promise<void> {
+  if (!Capacitor.isNativePlatform()) return;
+  try {
+    await AppUpdateNative.setSystemBarsTheme({ theme });
+  } catch {
+    // Ignore on unsupported platforms
+  }
+}
+
+export async function downloadAndInstallApk(
+  url: string,
+  onProgress?: (percent: number) => void
+): Promise<{ started: boolean; needsPermission?: boolean }> {
+  if (!Capacitor.isNativePlatform()) {
+    return { started: false };
+  }
+
+  let listener: PluginListenerHandle | null = null;
+  if (onProgress) {
+    listener = await AppUpdateNative.addListener('updateProgress', (data) => {
+      if (typeof data.progress === 'number') {
+        onProgress(data.progress);
+      }
+    });
+  }
+
+  try {
+    return await AppUpdateNative.downloadAndInstall({ url });
+  } finally {
+    if (listener) {
+      await listener.remove();
+    }
+  }
+}
 
 export type AppUpdateInfo = {
   hasUpdate: boolean;

@@ -170,3 +170,11 @@ export function PlateIcon({ size = 18 }: IconProps) {
     </svg>
   );
 }
+
+export function WrenchIcon({ size = 18 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" strokeLinejoin="miter" aria-hidden="true" role="img">
+      <path d="M13.5 3.5a4 4 0 0 0-4.9 5.3L3.5 13.9 6.1 16.5l5.1-5.1a4 4 0 0 0 5.3-4.9l-2.4 2.4-2.1-2.1 1.5-3.3z" />
+    </svg>
+  );
+}

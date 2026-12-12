@@ -11,6 +11,7 @@ import {
 } from './Icons';
 import { ImageLightbox } from './ImageLightbox';
 import { LicensePlate } from './LicensePlate';
+import { GearonCraftSection } from './GearonCraftSection';
 
 type ItemDetailProps = {
   item: CatalogItem;
@@ -600,6 +601,11 @@ export function ItemDetail({
                   </div>
                 ) : null}
               </div>
+              {item.gearon.craftPerPart !== null ? (
+                <div style={{ marginTop: 12 }}>
+                  <GearonCraftSection craftPerPart={item.gearon.craftPerPart} />
+                </div>
+              ) : null}
             </section>
           ) : null}
 

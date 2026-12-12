@@ -13,8 +13,11 @@ type AboutModalProps = {
   onSyncNow: () => void;
   appUpdate: AppUpdateInfo | null;
   isCheckingUpdate: boolean;
+  isInstallingUpdate: boolean;
+  updateProgress: number | null;
   updateCheckMessage: string | null;
   onCheckAppUpdate: () => void;
+  onInstallAppUpdate: () => void;
   onClose: () => void;
 };
 
@@ -26,8 +29,11 @@ export function AboutModal({
   onSyncNow,
   appUpdate,
   isCheckingUpdate,
+  isInstallingUpdate,
+  updateProgress,
   updateCheckMessage,
   onCheckAppUpdate,
+  onInstallAppUpdate,
   onClose,
 }: AboutModalProps) {
   const [autoSync, setAutoSync] = useState(getAutoSyncEnabled);
@@ -168,9 +174,14 @@ export function AboutModal({
                   type="button"
                   className="btn-primary"
                   style={{ width: '100%' }}
-                  onClick={() => window.open(appUpdate.downloadUrl, '_blank', 'noopener,noreferrer')}
+                  onClick={onInstallAppUpdate}
+                  disabled={isInstallingUpdate}
                 >
-                  Скачать v{appUpdate.latestVersion} (APK)
+                  {isInstallingUpdate
+                    ? updateProgress !== null
+                      ? `Загрузка v${appUpdate.latestVersion}: ${updateProgress}%`
+                      : `Загрузка v${appUpdate.latestVersion}...`
+                    : `Установить v${appUpdate.latestVersion}`}
                 </button>
               ) : null}
 

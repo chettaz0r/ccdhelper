@@ -7,6 +7,7 @@ import { CatalogModal } from './components/CatalogModal';
 import { CompareModal } from './components/CompareModal';
 import { DragModal } from './components/DragModal';
 import { DrawerMenu } from './components/DrawerMenu';
+import { GearonCraftModal } from './components/GearonCraftModal';
 import { ImageLightbox } from './components/ImageLightbox';
 import { LicensePlate } from './components/LicensePlate';
 import { PlateEditorModal } from './components/PlateEditorModal';
@@ -31,8 +32,16 @@ import {
 import {
   APP_VERSION,
   checkGitHubAppUpdate,
+  downloadAndInstallApk,
   type AppUpdateInfo,
 } from './lib/appUpdate';
+import {
+  applyResolvedTheme,
+  loadThemeMode,
+  resolveTheme,
+  saveThemeMode,
+  type ThemeMode,
+} from './lib/theme';
 import { extractMaxSpeed, formatRubles, sortCatalogItems } from './lib/format';
 import { loadGarage, loadPlates, saveGarage, savePlates } from './lib/garageStorage';
 import { switchAppLauncherIcon } from './lib/launcherIcon';
@@ -131,6 +140,7 @@ export function App() {
   const [showCompare, setShowCompare] = useState(false);
   const [showDrag, setShowDrag] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
+  const [showGearonCraft, setShowGearonCraft] = useState(false);
   const [showDrawer, setShowDrawer] = useState(false);
   const [server, setServer] = useState<ServerMode>(loadSavedServer);
   const [showServerModal, setShowServerModal] = useState(false);
@@ -150,10 +160,68 @@ export function App() {
   const [syncStatus, setSyncStatus] = useState<string | null>(null);
   const [appUpdate, setAppUpdate] = useState<AppUpdateInfo | null>(null);
   const [isCheckingUpdate, setIsCheckingUpdate] = useState(false);
+  const [isInstallingUpdate, setIsInstallingUpdate] = useState(false);
+  const [updateProgress, setUpdateProgress] = useState<number | null>(null);
+  const [updateInstallStatus, setUpdateInstallStatus] = useState<string | null>(null);
   const [updateCheckMessage, setUpdateCheckMessage] = useState<string | null>(null);
   const [dismissedUpdateBanner, setDismissedUpdateBanner] = useState(false);
+  const [themeMode, setThemeMode] = useState<ThemeMode>(loadThemeMode);
   const titleTapCount = useRef(0);
   const titleTapTimer = useRef<number | null>(null);
+
+  const handleChangeThemeMode = (next: ThemeMode) => {
+    setThemeMode(next);
+    saveThemeMode(next);
+    applyResolvedTheme(resolveTheme(next));
+  };
+
+  useEffect(() => {
+    applyResolvedTheme(resolveTheme(themeMode));
+
+    if (themeMode === 'system' && typeof window.matchMedia === 'function') {
+      const mql = window.matchMedia('(prefers-color-scheme: light)');
+      const onChange = () => applyResolvedTheme(resolveTheme('system'));
+      mql.addEventListener('change', onChange);
+      return () => mql.removeEventListener('change', onChange);
+    }
+
+    if (themeMode === 'schedule') {
+      const timer = window.setInterval(() => {
+        applyResolvedTheme(resolveTheme('schedule'));
+      }, 30000);
+      return () => window.clearInterval(timer);
+    }
+  }, [themeMode]);
+
+  const handleInstallAppUpdate = async (target: AppUpdateInfo | null = appUpdate) => {
+    if (!target?.hasUpdate || isInstallingUpdate) return;
+
+    if (!Capacitor.isNativePlatform()) {
+      window.open(target.downloadUrl, '_blank', 'noopener,noreferrer');
+      return;
+    }
+
+    setIsInstallingUpdate(true);
+    setUpdateProgress(0);
+    setUpdateInstallStatus(`Загрузка v${target.latestVersion}...`);
+    try {
+      const res = await downloadAndInstallApk(target.downloadUrl, (percent) => {
+        setUpdateProgress(percent);
+      });
+      if (res.needsPermission) {
+        setUpdateInstallStatus(
+          'Разрешите установку из этого источника в настройках и нажмите «Установить».'
+        );
+      } else {
+        setUpdateInstallStatus('Запуск установщика...');
+      }
+    } catch {
+      setUpdateInstallStatus('Не удалось скачать обновление. Попробуйте ещё раз.');
+    } finally {
+      setIsInstallingUpdate(false);
+      setUpdateProgress(null);
+    }
+  };
 
   const handleCheckAppUpdate = async (silent = false) => {
     if (isCheckingUpdate) return;
@@ -164,6 +232,13 @@ export function App() {
       setAppUpdate(info);
       if (info.hasUpdate) {
         setUpdateCheckMessage(`Доступна новая версия v${info.latestVersion}.`);
+        if (
+          silent &&
+          Capacitor.isNativePlatform() &&
+          info.downloadUrl.toLowerCase().endsWith('.apk')
+        ) {
+          void handleInstallAppUpdate(info);
+        }
       } else if (!silent) {
         setUpdateCheckMessage(`У вас установлена последняя версия (${APP_VERSION}).`);
       }
@@ -722,18 +797,24 @@ export function App() {
           <div className="update-banner" role="region" aria-label="Доступно обновление приложения">
             <div className="update-banner__text">
               <strong>Доступна новая версия v{appUpdate.latestVersion}</strong>
-              <span>Нажмите «Скачать», чтобы установить свежий APK с GitHub.</span>
+              <span>
+                {updateInstallStatus ??
+                  'Скачайте и установите обновление прямо внутри приложения.'}
+              </span>
             </div>
             <div className="update-banner__actions">
               <button
                 type="button"
                 className="btn-primary"
                 style={{ height: 36, padding: '0 14px', fontSize: 12 }}
-                onClick={() =>
-                  window.open(appUpdate.downloadUrl, '_blank', 'noopener,noreferrer')
-                }
+                disabled={isInstallingUpdate}
+                onClick={() => void handleInstallAppUpdate(appUpdate)}
               >
-                Скачать
+                {isInstallingUpdate
+                  ? updateProgress !== null
+                    ? `${updateProgress}%`
+                    : '...'
+                  : 'Установить'}
               </button>
               <button
                 type="button"
@@ -1023,8 +1104,11 @@ export function App() {
           onSyncNow={() => void runSync()}
           appUpdate={appUpdate}
           isCheckingUpdate={isCheckingUpdate}
-          updateCheckMessage={updateCheckMessage}
+          isInstallingUpdate={isInstallingUpdate}
+          updateProgress={updateProgress}
+          updateCheckMessage={updateInstallStatus ?? updateCheckMessage}
           onCheckAppUpdate={() => void handleCheckAppUpdate(false)}
+          onInstallAppUpdate={() => void handleInstallAppUpdate(appUpdate)}
           onClose={() => setShowAbout(false)}
         />
       ) : null}
@@ -1033,6 +1117,8 @@ export function App() {
         <DrawerMenu
           server={server}
           totalItems={catalogItems.length}
+          themeMode={themeMode}
+          onChangeThemeMode={handleChangeThemeMode}
           onOpenDrag={() => {
             setServer('mta');
             setShowDrag(true);
@@ -1052,8 +1138,19 @@ export function App() {
             setTab('favorites');
             setGarageSubTab('plates');
           }}
+          onOpenGearonCraft={() => {
+            setServer('mta');
+            setShowGearonCraft(true);
+          }}
           onOpenAbout={() => setShowAbout(true)}
           onClose={() => setShowDrawer(false)}
+        />
+      ) : null}
+
+      {showGearonCraft ? (
+        <GearonCraftModal
+          vehicles={vehiclesList}
+          onClose={() => setShowGearonCraft(false)}
         />
       ) : null}
 

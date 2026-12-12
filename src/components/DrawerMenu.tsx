@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { THEME_OPTIONS, type ThemeMode } from '../lib/theme';
 import { useAnimatedClose } from '../lib/useAnimatedClose';
 import {
   ChevronRightIcon,
@@ -9,16 +10,20 @@ import {
   PlateIcon,
   SlidersIcon,
   TrophyIcon,
+  WrenchIcon,
 } from './Icons';
 import type { ServerMode } from './ServerModal';
 
 type DrawerMenuProps = {
   server: ServerMode;
   totalItems: number;
+  themeMode: ThemeMode;
+  onChangeThemeMode: (mode: ThemeMode) => void;
   onOpenDrag: () => void;
   onOpenCatalog: () => void;
   onOpenFilters: () => void;
   onOpenPlates: () => void;
+  onOpenGearonCraft: () => void;
   onOpenAbout: () => void;
   onClose: () => void;
 };
@@ -26,10 +31,13 @@ type DrawerMenuProps = {
 export function DrawerMenu({
   server,
   totalItems,
+  themeMode,
+  onChangeThemeMode,
   onOpenDrag,
   onOpenCatalog,
   onOpenFilters,
   onOpenPlates,
+  onOpenGearonCraft,
   onOpenAbout,
   onClose,
 }: DrawerMenuProps) {
@@ -82,7 +90,7 @@ export function DrawerMenu({
                 {server === 'gtav' ? 'GTA V CCD' : 'CCDPLANET MTA'}
               </div>
               <div className="drawer-brand__sub">
-                {server === 'gtav' ? 'Раздел ЗБТ · v1.3.3' : `База: ${totalItems} поз. · v1.3.3`}
+                {server === 'gtav' ? 'Раздел ЗБТ · v1.3.5' : `База: ${totalItems} поз. · v1.3.5`}
               </div>
             </div>
           </div>
@@ -158,6 +166,21 @@ export function DrawerMenu({
                 </span>
                 <ChevronRightIcon size={14} />
               </button>
+
+              <button
+                type="button"
+                className="drawer-item"
+                onClick={() => pickAction(onOpenGearonCraft)}
+              >
+                <span className="drawer-item__icon">
+                  <WrenchIcon size={18} />
+                </span>
+                <span className="drawer-item__text">
+                  <span className="drawer-item__title">Крафт GearOn</span>
+                  <span className="drawer-item__desc">Материалы для деталей авто</span>
+                </span>
+                <ChevronRightIcon size={14} />
+              </button>
             </>
           ) : null}
 
@@ -175,6 +198,28 @@ export function DrawerMenu({
             </span>
             <ChevronRightIcon size={14} />
           </button>
+
+          <div className="drawer-theme-box">
+            <div className="drawer-theme-box__label">Тема оформления</div>
+            <div className="drawer-theme-grid" role="group" aria-label="Тема оформления">
+              {THEME_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  className="chip-btn drawer-theme-btn"
+                  aria-pressed={themeMode === opt.id}
+                  onClick={() => onChangeThemeMode(opt.id)}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+            {themeMode === 'schedule' ? (
+              <div className="drawer-theme-box__hint">
+                22:00–07:00 тёмная, 07:01–21:59 светлая
+              </div>
+            ) : null}
+          </div>
         </nav>
 
         <div className="drawer-footer">

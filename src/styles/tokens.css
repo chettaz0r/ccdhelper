@@ -6,6 +6,7 @@
   --surface-3: #1e1e1e;
   --surface-input: #181818;
   --surface-control: #232323;
+  --surface-header: rgba(14, 14, 14, 0.94);
 
   /* Ink Hierarchy */
   --ink: #ffffff;
@@ -52,6 +53,41 @@
   --nav-height: 64px;
   --header-height: 56px;
   --app-max-width: 1160px;
+}
+
+:root[data-theme='light'] {
+  --surface: #f4f5f7;
+  --surface-1: #ffffff;
+  --surface-2: #ffffff;
+  --surface-3: #e9ecf1;
+  --surface-input: #eef0f4;
+  --surface-control: #e2e5ec;
+  --surface-header: rgba(244, 245, 247, 0.94);
+
+  --ink: #14161a;
+  --ink-muted: rgba(20, 22, 26, 0.72);
+  --ink-subtle: rgba(20, 22, 26, 0.52);
+  --ink-legal: rgba(20, 22, 26, 0.45);
+
+  --hairline: rgba(20, 22, 26, 0.10);
+  --hairline-strong: rgba(20, 22, 26, 0.18);
+  --hairline-bright: rgba(20, 22, 26, 0.30);
+
+  --accent: #d91652;
+  --accent-strong: #c21248;
+  --accent-soft: rgba(217, 22, 82, 0.12);
+  --accent-glow-20: rgba(217, 22, 82, 0.12);
+  --accent-glow-35: rgba(217, 22, 82, 0.18);
+  --accent-glow-50: rgba(217, 22, 82, 0.28);
+
+  --good: #2d8a22;
+  --good-soft: rgba(45, 138, 34, 0.12);
+  --warn: #a67c00;
+  --warn-soft: rgba(166, 124, 0, 0.12);
+  --bad: #c9182b;
+  --bad-soft: rgba(201, 24, 43, 0.12);
+
+  color-scheme: light;
 }
 
 *,
