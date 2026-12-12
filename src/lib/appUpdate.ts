@@ -1,6 +1,6 @@
 import { Capacitor, CapacitorHttp, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 
-export const APP_VERSION = '1.3.5';
+export const APP_VERSION = '1.3.14';
 const GITHUB_LATEST_RELEASE_URL =
   'https://api.github.com/repos/chettaz0r/ccdhelper/releases/latest';
 

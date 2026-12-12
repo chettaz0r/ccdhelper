@@ -6,6 +6,7 @@ import {
   ChevronRightIcon,
   CloseIcon,
   GridIcon,
+  HistoryIcon,
   InfoIcon,
   PlateIcon,
   SlidersIcon,
@@ -24,6 +25,7 @@ type DrawerMenuProps = {
   onOpenFilters: () => void;
   onOpenPlates: () => void;
   onOpenGearonCraft: () => void;
+  onOpenHistory: () => void;
   onOpenAbout: () => void;
   onClose: () => void;
 };
@@ -38,6 +40,7 @@ export function DrawerMenu({
   onOpenFilters,
   onOpenPlates,
   onOpenGearonCraft,
+  onOpenHistory,
   onOpenAbout,
   onClose,
 }: DrawerMenuProps) {
@@ -90,7 +93,7 @@ export function DrawerMenu({
                 {server === 'gtav' ? 'GTA V CCD' : 'CCDPLANET MTA'}
               </div>
               <div className="drawer-brand__sub">
-                {server === 'gtav' ? 'Раздел ЗБТ · v1.3.5' : `База: ${totalItems} поз. · v1.3.5`}
+                {server === 'gtav' ? 'Раздел ЗБТ · v1.3.14' : `База: ${totalItems} поз. · v1.3.14`}
               </div>
             </div>
           </div>
@@ -178,6 +181,21 @@ export function DrawerMenu({
                 <span className="drawer-item__text">
                   <span className="drawer-item__title">Крафт GearOn</span>
                   <span className="drawer-item__desc">Материалы для деталей авто</span>
+                </span>
+                <ChevronRightIcon size={14} />
+              </button>
+
+              <button
+                type="button"
+                className="drawer-item"
+                onClick={() => pickAction(onOpenHistory)}
+              >
+                <span className="drawer-item__icon">
+                  <HistoryIcon size={18} />
+                </span>
+                <span className="drawer-item__text">
+                  <span className="drawer-item__title">История обновлений</span>
+                  <span className="drawer-item__desc">Changelog CCD MTA 2.7 – 4.8</span>
                 </span>
                 <ChevronRightIcon size={14} />
               </button>

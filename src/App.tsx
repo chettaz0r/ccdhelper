@@ -8,6 +8,7 @@ import { CompareModal } from './components/CompareModal';
 import { DragModal } from './components/DragModal';
 import { DrawerMenu } from './components/DrawerMenu';
 import { GearonCraftModal } from './components/GearonCraftModal';
+import { UpdateHistoryModal } from './components/UpdateHistoryModal';
 import { ImageLightbox } from './components/ImageLightbox';
 import { LicensePlate } from './components/LicensePlate';
 import { PlateEditorModal } from './components/PlateEditorModal';
@@ -43,6 +44,7 @@ import {
   type ThemeMode,
 } from './lib/theme';
 import { extractMaxSpeed, formatRubles, sortCatalogItems } from './lib/format';
+import { matchesCatalogSearch } from './lib/searchAliases';
 import { loadGarage, loadPlates, saveGarage, savePlates } from './lib/garageStorage';
 import { switchAppLauncherIcon } from './lib/launcherIcon';
 import {
@@ -141,10 +143,38 @@ export function App() {
   const [showDrag, setShowDrag] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
   const [showGearonCraft, setShowGearonCraft] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
   const [showDrawer, setShowDrawer] = useState(false);
   const [server, setServer] = useState<ServerMode>(loadSavedServer);
   const [showServerModal, setShowServerModal] = useState(false);
   const [showGtavLightbox, setShowGtavLightbox] = useState(false);
+
+  const hasOpenOverlay = Boolean(
+    selectedItem ||
+      showCatalog ||
+      showFilters ||
+      showCompare ||
+      showDrag ||
+      showAbout ||
+      showGearonCraft ||
+      showHistory ||
+      showDrawer ||
+      showServerModal ||
+      showGtavLightbox ||
+      plateEditorState
+  );
+
+  useEffect(() => {
+    if (!hasOpenOverlay) return;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+    };
+  }, [hasOpenOverlay]);
 
   const handleSelectServer = (next: ServerMode) => {
     setServer(next);
@@ -331,8 +361,11 @@ export function App() {
     showCompare,
     showDrag,
     showAbout,
+    showGearonCraft,
+    showHistory,
     showDrawer,
     showServerModal,
+    showGtavLightbox,
     plateEditorState,
   });
   overlayStateRef.current = {
@@ -342,8 +375,11 @@ export function App() {
     showCompare,
     showDrag,
     showAbout,
+    showGearonCraft,
+    showHistory,
     showDrawer,
     showServerModal,
+    showGtavLightbox,
     plateEditorState,
   };
 
@@ -352,6 +388,10 @@ export function App() {
     const listenerPromise = CapApp.addListener('backButton', () => {
       const s = overlayStateRef.current;
 
+      if (s.showGtavLightbox) {
+        setShowGtavLightbox(false);
+        return;
+      }
       if (s.plateEditorState) {
         setPlateEditorState(null);
         return;
@@ -362,6 +402,14 @@ export function App() {
       }
       if (s.showDrawer) {
         window.dispatchEvent(new CustomEvent('ccdplanet:drawer-back', { cancelable: true }));
+        return;
+      }
+      if (s.showHistory) {
+        setShowHistory(false);
+        return;
+      }
+      if (s.showGearonCraft) {
+        setShowGearonCraft(false);
         return;
       }
       if (s.showAbout) {
@@ -560,7 +608,7 @@ export function App() {
       ]
         .join(' ')
         .toLowerCase();
-      return haystack.includes(q);
+      return matchesCatalogSearch(haystack, q);
     });
 
     return sortCatalogItems(base, sort);
@@ -1142,6 +1190,10 @@ export function App() {
             setServer('mta');
             setShowGearonCraft(true);
           }}
+          onOpenHistory={() => {
+            setServer('mta');
+            setShowHistory(true);
+          }}
           onOpenAbout={() => setShowAbout(true)}
           onClose={() => setShowDrawer(false)}
         />
@@ -1152,6 +1204,10 @@ export function App() {
           vehicles={vehiclesList}
           onClose={() => setShowGearonCraft(false)}
         />
+      ) : null}
+
+      {showHistory ? (
+        <UpdateHistoryModal onClose={() => setShowHistory(false)} />
       ) : null}
 
       {plateEditorState ? (

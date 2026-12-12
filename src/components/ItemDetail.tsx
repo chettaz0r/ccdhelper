@@ -49,6 +49,9 @@ export function ItemDetail({
   const [activeImgIdx, setActiveImgIdx] = useState(0);
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
   const [isClosing, setIsClosing] = useState(false);
+  const [showStickyTitle, setShowStickyTitle] = useState(false);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const backBtnRef = useRef<HTMLButtonElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const edgeSwipeStart = useRef<{ x: number; y: number } | null>(null);
@@ -65,10 +68,33 @@ export function ItemDetail({
     setActiveImgIdx(0);
     setLightboxSrc(null);
     setIsClosing(false);
+    setShowStickyTitle(false);
+    if (overlayRef.current) {
+      overlayRef.current.scrollTo({ top: 0, behavior: 'auto' });
+    }
     if (trackRef.current) {
       trackRef.current.scrollTo({ left: 0, behavior: 'auto' });
     }
     backBtnRef.current?.focus();
+  }, [item.id]);
+
+  useEffect(() => {
+    const rootEl = overlayRef.current;
+    const targetEl = titleRef.current;
+    if (!rootEl || !targetEl || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setShowStickyTitle(!entry.isIntersecting && entry.boundingClientRect.top < 80);
+      },
+      {
+        root: rootEl,
+        rootMargin: '-56px 0px 0px 0px',
+        threshold: 0,
+      }
+    );
+    observer.observe(targetEl);
+    return () => observer.disconnect();
   }, [item.id]);
 
   useEffect(() => {
@@ -137,6 +163,7 @@ export function ItemDetail({
 
   return (
     <div
+      ref={overlayRef}
       className={isClosing ? 'detail-overlay detail-overlay--closing' : 'detail-overlay'}
       role="dialog"
       aria-modal="true"
@@ -174,7 +201,18 @@ export function ItemDetail({
             <span>Назад</span>
           </button>
 
-          <div style={{ display: 'flex', gap: 6 }}>
+          <span
+            className={
+              showStickyTitle
+                ? 'detail-topbar__title detail-topbar__title--visible'
+                : 'detail-topbar__title'
+            }
+            aria-hidden={!showStickyTitle}
+          >
+            {item.name}
+          </span>
+
+          <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
             {item.category !== 'weapon' && item.category !== 'ammo' ? (
               <>
                 <button
@@ -276,7 +314,7 @@ export function ItemDetail({
 
         <div className="detail-body">
           <header className="detail-header">
-            <h1 id="detail-heading" className="detail-title">
+            <h1 ref={titleRef} id="detail-heading" className="detail-title">
               {item.name}
             </h1>
             <div className="detail-subtitle">

@@ -178,3 +178,12 @@ export function WrenchIcon({ size = 18 }: IconProps) {
     </svg>
   );
 }
+
+export function HistoryIcon({ size = 18 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" aria-hidden="true" role="img">
+      <circle cx="10" cy="10" r="7" />
+      <path d="M10 6.5V10l2.5 2" />
+    </svg>
+  );
+}
