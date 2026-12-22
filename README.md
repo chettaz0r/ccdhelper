@@ -51,7 +51,7 @@
 ## Установка на Android
 
 1. Перейдите в раздел [Releases](https://github.com/chettaz0r/ccdhelper/releases/latest).
-2. Скачайте файл `app-release.apk`.
+2. Скачайте файл `helper.apk`.
 3. Установите APK на телефон (при необходимости разрешите установку из неизвестных источников).
 
 ---
