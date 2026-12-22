@@ -22,6 +22,12 @@
   </a>
 </p>
 
+
+
+https://github.com/user-attachments/assets/ca9ab85f-d407-46fb-8bc3-79ffe8df7d99
+
+
+
 ## Возможности
 
 ### Режим `CCDPLANET MTA`
