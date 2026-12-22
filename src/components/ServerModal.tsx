@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useAnimatedClose } from '../lib/useAnimatedClose';
 import { CloseIcon } from './Icons';
@@ -13,14 +12,6 @@ type ServerModalProps = {
 
 export function ServerModal({ activeServer, onSelect, onClose }: ServerModalProps) {
   const { isClosing, requestClose } = useAnimatedClose(onClose, 190);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') requestClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [requestClose]);
 
   const choose = (mode: ServerMode) => {
     onSelect(mode);
@@ -79,7 +70,7 @@ export function ServerModal({ activeServer, onSelect, onClose }: ServerModalProp
             <div className="server-card__info">
               <div className="server-card__title">GTA V CCD</div>
               <div className="server-card__desc">
-                Старт ЗБТ CCDV · v.ccdplanet.com
+                ЗБТ завершён · v.ccdplanet.com
               </div>
             </div>
           </button>

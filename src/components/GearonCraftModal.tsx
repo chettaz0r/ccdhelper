@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { GEARON_PARTS, type GearonPartId } from '../lib/gearonCraft';
 import { useAnimatedClose } from '../lib/useAnimatedClose';
@@ -27,14 +27,6 @@ export function GearonCraftModal({ vehicles, onClose }: GearonCraftModalProps) {
   );
   const [selectedParts, setSelectedParts] = useState<GearonPartId[]>(ALL_PART_IDS);
   const { isClosing, requestClose } = useAnimatedClose(onClose, 190);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') requestClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [requestClose]);
 
   const currentVehicle = useMemo(
     () => gearonVehicles.find((v) => v.id === selectedVehicleId) ?? null,

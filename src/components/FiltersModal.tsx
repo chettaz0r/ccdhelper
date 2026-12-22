@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useAnimatedClose } from '../lib/useAnimatedClose';
 import { CloseIcon } from './Icons';
@@ -59,14 +58,6 @@ export function FiltersModal({
   onClose,
 }: FiltersModalProps) {
   const { isClosing, requestClose } = useAnimatedClose(onClose, 190);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') requestClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [requestClose]);
 
   return createPortal(
     <div

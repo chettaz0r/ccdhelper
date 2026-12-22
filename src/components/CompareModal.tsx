@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { extractMaxSpeed, formatRubles } from '../lib/format';
 import { useAnimatedClose } from '../lib/useAnimatedClose';
@@ -21,14 +20,6 @@ export function CompareModal({
   onClose,
 }: CompareModalProps) {
   const { isClosing, requestClose } = useAnimatedClose(onClose, 190);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') requestClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [requestClose]);
 
   const prices = items.map((i) => i.priceRub).filter((p): p is number => p !== null);
   const minPrice = prices.length > 1 ? Math.min(...prices) : null;

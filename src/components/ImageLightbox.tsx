@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useAnimatedClose } from '../lib/useAnimatedClose';
-import { CloseIcon } from './Icons';
+import { CloseIcon, MinusIcon, PlusIcon } from './Icons';
 
 type ImageLightboxProps = {
   src: string;
@@ -119,7 +119,7 @@ export function ImageLightbox({ src, alt, onClose }: ImageLightboxProps) {
             onClick={() => stepZoom(-0.5)}
             disabled={scale <= 1}
           >
-            −
+            <MinusIcon />
           </button>
           <button
             type="button"
@@ -136,7 +136,7 @@ export function ImageLightbox({ src, alt, onClose }: ImageLightboxProps) {
             onClick={() => stepZoom(0.5)}
             disabled={scale >= MAX_SCALE}
           >
-            +
+            <PlusIcon />
           </button>
         </div>
 

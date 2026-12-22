@@ -1,6 +1,6 @@
 import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import rawCatalog from './data/catalog.json';
 import { AboutModal } from './components/AboutModal';
 import { CatalogModal } from './components/CatalogModal';
@@ -27,6 +27,7 @@ import {
   CrosshairIcon,
   GarageIcon,
   MenuIcon,
+  PlusIcon,
   ScaleIcon,
   SearchIcon,
 } from './components/Icons';
@@ -46,6 +47,7 @@ import {
 import { extractMaxSpeed, formatRubles, sortCatalogItems } from './lib/format';
 import { matchesCatalogSearch } from './lib/searchAliases';
 import { loadGarage, loadPlates, saveGarage, savePlates } from './lib/garageStorage';
+import { closeTopOverlay } from './lib/useAnimatedClose';
 import { switchAppLauncherIcon } from './lib/launcherIcon';
 import {
   getLastSyncAt,
@@ -63,8 +65,8 @@ const EASTER_EGG_URL =
   'https://sun1-26.userapi.com/s/v1/if1/JSN5mRZ8qVkgAttzF6Hp-DhW3QY6JdP3qIq6_BhJI92da21epC2KiOzpBZYiB0-peXZZgxZp.jpg?quality=96&crop=4,4,800,800&as=32x32,48x48,72x72,108x108,160x160,240x240,360x360,480x480,540x540,640x640,720x720&ava=1&cs=200x200';
 const EASTER_EGG_TAPS = 5;
 const EASTER_EGG_RESET_MS = 2000;
-const GTAV_FORM_URL =
-  'https://docs.google.com/forms/d/e/1FAIpQLSd2Ezvg0jexS8WMbFy5W897D7fZGPm7PzFq6JxGA1Mr-f-Rnw/viewform';
+const GTAV_IMAGE = '/info2.png';
+const GTAV_IMAGE_ALT = 'ЗБТ CCDPlanet V завершён. Команда благодарит участников за отзывы и готовится к открытому тестированию.';
 
 const DEALERSHIP_FILTERS = [
   'Все',
@@ -149,11 +151,24 @@ export function App() {
   const [showServerModal, setShowServerModal] = useState(false);
   const [showGtavLightbox, setShowGtavLightbox] = useState(false);
 
+  const compareItems = useMemo(
+    () =>
+      compareIds
+        .map((id) => catalogItems.find((i) => i.id === id))
+        .filter((i): i is CatalogItem => Boolean(i)),
+    [compareIds, catalogItems]
+  );
+
+  const compareVisible = showCompare && compareItems.length > 0;
+  useEffect(() => {
+    if (compareItems.length === 0) setShowCompare(false);
+  }, [compareItems.length]);
+
   const hasOpenOverlay = Boolean(
     selectedItem ||
       showCatalog ||
       showFilters ||
-      showCompare ||
+      compareVisible ||
       showDrag ||
       showAbout ||
       showGearonCraft ||
@@ -175,6 +190,16 @@ export function App() {
       document.body.style.overflow = prevBodyOverflow;
     };
   }, [hasOpenOverlay]);
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape' && !event.repeat && !event.defaultPrevented && closeTopOverlay()) {
+        event.preventDefault();
+      }
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const handleSelectServer = (next: ServerMode) => {
     setServer(next);
@@ -354,90 +379,10 @@ export function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const overlayStateRef = useRef({
-    selectedItem,
-    showCatalog,
-    showFilters,
-    showCompare,
-    showDrag,
-    showAbout,
-    showGearonCraft,
-    showHistory,
-    showDrawer,
-    showServerModal,
-    showGtavLightbox,
-    plateEditorState,
-  });
-  overlayStateRef.current = {
-    selectedItem,
-    showCatalog,
-    showFilters,
-    showCompare,
-    showDrag,
-    showAbout,
-    showGearonCraft,
-    showHistory,
-    showDrawer,
-    showServerModal,
-    showGtavLightbox,
-    plateEditorState,
-  };
-
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
     const listenerPromise = CapApp.addListener('backButton', () => {
-      const s = overlayStateRef.current;
-
-      if (s.showGtavLightbox) {
-        setShowGtavLightbox(false);
-        return;
-      }
-      if (s.plateEditorState) {
-        setPlateEditorState(null);
-        return;
-      }
-      if (s.showServerModal) {
-        setShowServerModal(false);
-        return;
-      }
-      if (s.showDrawer) {
-        window.dispatchEvent(new CustomEvent('ccdplanet:drawer-back', { cancelable: true }));
-        return;
-      }
-      if (s.showHistory) {
-        setShowHistory(false);
-        return;
-      }
-      if (s.showGearonCraft) {
-        setShowGearonCraft(false);
-        return;
-      }
-      if (s.showAbout) {
-        setShowAbout(false);
-        return;
-      }
-      if (s.showDrag) {
-        setShowDrag(false);
-        return;
-      }
-      if (s.showCompare) {
-        setShowCompare(false);
-        return;
-      }
-      if (s.showFilters) {
-        setShowFilters(false);
-        return;
-      }
-      if (s.showCatalog) {
-        setShowCatalog(false);
-        return;
-      }
-      if (s.selectedItem) {
-        const ev = new CustomEvent('ccdplanet:back-request', { cancelable: true });
-        window.dispatchEvent(ev);
-        return;
-      }
-      void CapApp.exitApp();
+      if (!closeTopOverlay()) void CapApp.exitApp();
     });
 
     return () => {
@@ -548,14 +493,6 @@ export function App() {
     });
   };
 
-  const compareItems = useMemo(
-    () =>
-      compareIds
-        .map((id) => catalogItems.find((i) => i.id === id))
-        .filter((i): i is CatalogItem => Boolean(i)),
-    [compareIds, catalogItems]
-  );
-
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
 
@@ -627,6 +564,32 @@ export function App() {
     garageById,
   ]);
 
+  // Opening and closing a detail view should preserve the catalog position.
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [server, tab, garageSubTab, dealership, onlyLimited, transportFilter, arsenalFilter, carFilters, search, sort]);
+
+  useLayoutEffect(() => {
+    const active = document.querySelector<HTMLElement>(
+      ".chips-scroll .chip-btn[aria-pressed='true']:not(.chip-btn--limited)"
+    );
+    active?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [server, tab, garageSubTab, dealership, transportFilter, arsenalFilter]);
+
+  const viewingPlates = tab === 'favorites' && garageSubTab === 'plates';
+  const query = search.trim().toLowerCase();
+  const visiblePlates = viewingPlates && query
+    ? plates.filter((plate) => {
+        const car = plate.assignedItemId
+          ? catalogItems.find((item) => item.id === plate.assignedItemId)
+          : undefined;
+        const number = (plate.text + plate.region).toLowerCase().replace(/\s/g, '');
+        return number.includes(query.replace(/\s/g, '')) ||
+          [plate.note, car?.name].some((value) => value?.toLowerCase().includes(query));
+      })
+    : plates;
+  const showCollectionHint = tab === 'favorites' && !query;
+
   const resetFilters = () => {
     setSearch('');
     setDealership('Все');
@@ -662,7 +625,7 @@ export function App() {
           <div className="header-actions">
             {server === 'mta' ? (
               <span className="app-counter" aria-live="polite">
-                {filteredItems.length} поз.
+                {viewingPlates ? visiblePlates.length : filteredItems.length} поз.
               </span>
             ) : null}
             <button
@@ -684,13 +647,13 @@ export function App() {
                 <SearchIcon size={18} />
               </span>
               <label htmlFor="catalog-search" className="sr-only">
-                Поиск по названию, салону, комплектам или винилам
+                {viewingPlates ? 'Поиск по номеру, заметке или машине' : 'Поиск по названию, салону, комплектам или винилам'}
               </label>
               <input
                 id="catalog-search"
                 type="search"
                 className="search-input"
-                placeholder="Поиск авто, винила, оружия..."
+                placeholder={viewingPlates ? 'Поиск по номерам' : 'Поиск'}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -706,21 +669,25 @@ export function App() {
               ) : null}
             </div>
 
-            <label htmlFor="catalog-sort" className="sr-only">
-              Сортировка
-            </label>
-            <select
-              id="catalog-sort"
-              className="sort-select"
-              value={sort}
-              onChange={(e) => setSort(e.target.value as SortOption)}
-            >
-              <option value="name-asc">По имени</option>
-              <option value="price-asc">Дешевле</option>
-              <option value="price-desc">Дороже</option>
-              <option value="speed-desc">Быстрее</option>
-              <option value="rating-desc">Рейтинг</option>
-            </select>
+            {!viewingPlates && (
+              <>
+                <label htmlFor="catalog-sort" className="sr-only">
+                  Сортировка
+                </label>
+                <select
+                  id="catalog-sort"
+                  className="sort-select"
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value as SortOption)}
+                >
+                  <option value="name-asc">По имени</option>
+                  <option value="price-asc">Дешевле</option>
+                  <option value="price-desc">Дороже</option>
+                  <option value="speed-desc">Быстрее</option>
+                  <option value="rating-desc">Рейтинг</option>
+                </select>
+              </>
+            )}
           </div>
 
           {tab === 'cars' ? (
@@ -814,33 +781,24 @@ export function App() {
       {server === 'gtav' ? (
         <main id="main" className="app-main gtav-main">
           <img
-            src="/denis.png"
-            alt="Старт ЗБТ CCDV"
+            src={GTAV_IMAGE}
+            alt={GTAV_IMAGE_ALT}
             className="gtav-hero-img"
             style={{ cursor: 'zoom-in' }}
             onClick={() => setShowGtavLightbox(true)}
           />
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%', maxWidth: 440 }}>
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={() => window.open(GTAV_FORM_URL, '_blank', 'noopener,noreferrer')}
-            >
-              Заполнить Google Форму
-            </button>
-            <button
-              type="button"
-              className="icon-btn"
-              style={{ width: '100%', height: 48 }}
-              onClick={() => setShowServerModal(true)}
-            >
-              Сменить сервер
-            </button>
-          </div>
+          <button
+            type="button"
+            className="icon-btn"
+            style={{ width: '100%', maxWidth: 440, height: 48 }}
+            onClick={() => setShowServerModal(true)}
+          >
+            Сменить сервер
+          </button>
         </main>
       ) : (
         <>
-          <main id="main" className="app-main">
+          <main id="main" className={compareItems.length ? 'app-main app-main--compare' : 'app-main'}>
         {appUpdate?.hasUpdate && !dismissedUpdateBanner ? (
           <div className="update-banner" role="region" aria-label="Доступно обновление приложения">
             <div className="update-banner__text">
@@ -896,7 +854,7 @@ export function App() {
           </section>
         ) : null}
 
-        {tab === 'favorites' && garageSubTab === 'plates' ? (
+        {viewingPlates ? (
           <div className="plates-section">
             <button
               type="button"
@@ -904,12 +862,12 @@ export function App() {
               style={{ width: '100%', marginBottom: 12 }}
               onClick={() => setPlateEditorState({ plate: null, defaultItemId: null })}
             >
-              + Добавить номер
+              <PlusIcon /> Добавить номер
             </button>
 
-            {plates.length > 0 ? (
+            {visiblePlates.length > 0 ? (
               <div className="plates-grid">
-                {plates.map((plate) => {
+                {visiblePlates.map((plate) => {
                   const assignedCar = plate.assignedItemId
                     ? catalogItems.find((i) => i.id === plate.assignedItemId)
                     : undefined;
@@ -954,9 +912,11 @@ export function App() {
               </div>
             ) : (
               <div className="empty-state">
-                <h2 className="empty-state__title">Номеров пока нет</h2>
+                <h2 className="empty-state__title">{query ? 'Номера не найдены' : 'Номеров пока нет'}</h2>
                 <p className="empty-state__desc">
-                  Добавляйте свои номера (РФ, BY, KZ, именные) и ставьте их прямо на машины в гараже.
+                  {query
+                    ? 'Попробуйте другой запрос или очистите поиск.'
+                    : 'Добавляйте свои номера (РФ, BY, KZ, именные) и ставьте их прямо на машины в гараже.'}
                 </p>
               </div>
             )}
@@ -976,20 +936,20 @@ export function App() {
         ) : (
           <div className="empty-state">
             <h2 className="empty-state__title">
-              {tab === 'favorites'
+              {showCollectionHint
                 ? garageSubTab === 'garage'
                   ? 'В гараже пока пусто'
                   : 'В избранном пока пусто'
                 : 'Ничего не найдено'}
             </h2>
             <p className="empty-state__desc">
-              {tab === 'favorites'
+              {showCollectionHint
                 ? garageSubTab === 'garage'
                   ? 'Откройте карточку машины и нажмите «В гараж», чтобы вести учёт стоимости, заметок и номеров.'
                   : 'Сохраняйте автомобили и оружие, чтобы быстро сравнивать цены, скорость и тюнинг.'
                 : 'Попробуйте изменить поисковый запрос или сбросить активные фильтры.'}
             </p>
-            {tab === 'favorites' ? (
+            {showCollectionHint ? (
               <button
                 type="button"
                 className="btn-primary"
@@ -1001,9 +961,9 @@ export function App() {
               <button
                 type="button"
                 className="btn-primary"
-                onClick={resetFilters}
+                onClick={tab === 'favorites' ? () => setSearch('') : resetFilters}
               >
-                Сбросить фильтры
+                {tab === 'favorites' ? 'Очистить поиск' : 'Сбросить фильтры'}
               </button>
             )}
           </div>
@@ -1014,7 +974,7 @@ export function App() {
         <div className="compare-bar">
           <div className="compare-bar__info">
             <ScaleIcon size={18} />
-            <span>Сравнение: {compareItems.length}/3</span>
+            <span><span className="compare-bar__label">Сравнение: </span>{compareItems.length}/3</span>
           </div>
           <div style={{ display: 'flex', gap: 6 }}>
             <button
@@ -1037,7 +997,7 @@ export function App() {
         </div>
       ) : null}
 
-      <nav className="bottom-nav" aria-label="Основная навигация">
+      <nav className="bottom-nav" data-tab={tab} aria-label="Основная навигация">
         <button
           type="button"
           className="nav-btn"
@@ -1109,7 +1069,7 @@ export function App() {
         />
       ) : null}
 
-      {showCompare && compareItems.length > 0 ? (
+      {compareVisible ? (
         <CompareModal
           items={compareItems}
           onRemove={(id) => setCompareIds((prev) => prev.filter((x) => x !== id))}
@@ -1231,8 +1191,8 @@ export function App() {
 
       {showGtavLightbox ? (
         <ImageLightbox
-          src="/denis.png"
-          alt="Старт ЗБТ CCDV"
+          src={GTAV_IMAGE}
+          alt={GTAV_IMAGE_ALT}
           onClose={() => setShowGtavLightbox(false)}
         />
       ) : null}

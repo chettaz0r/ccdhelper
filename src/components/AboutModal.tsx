@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { APP_VERSION, type AppUpdateInfo } from '../lib/appUpdate';
 import { getAutoSyncEnabled, setAutoSyncEnabled } from '../lib/liveSync';
@@ -38,14 +38,6 @@ export function AboutModal({
 }: AboutModalProps) {
   const [autoSync, setAutoSync] = useState(getAutoSyncEnabled);
   const { isClosing, requestClose } = useAnimatedClose(onClose, 190);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') requestClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [requestClose]);
 
   const toggleAutoSync = () => {
     const next = !autoSync;

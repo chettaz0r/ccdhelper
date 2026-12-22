@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { prefersReducedMotion, useAnimatedClose } from '../lib/useAnimatedClose';
 import { formatRubles, getCategoryLabel } from '../lib/format';
 import type { CatalogItem } from '../types/catalog';
 import type { PlateEntry } from '../types/garage';
@@ -48,7 +49,7 @@ export function ItemDetail({
 }: ItemDetailProps) {
   const [activeImgIdx, setActiveImgIdx] = useState(0);
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
-  const [isClosing, setIsClosing] = useState(false);
+  const { isClosing, requestClose: handleClose } = useAnimatedClose(onClose, 160);
   const [showStickyTitle, setShowStickyTitle] = useState(false);
   const overlayRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -56,18 +57,9 @@ export function ItemDetail({
   const trackRef = useRef<HTMLDivElement>(null);
   const edgeSwipeStart = useRef<{ x: number; y: number } | null>(null);
 
-  const handleClose = () => {
-    if (isClosing) return;
-    setIsClosing(true);
-    window.setTimeout(() => {
-      onClose();
-    }, 150);
-  };
-
   useEffect(() => {
     setActiveImgIdx(0);
     setLightboxSrc(null);
-    setIsClosing(false);
     setShowStickyTitle(false);
     if (overlayRef.current) {
       overlayRef.current.scrollTo({ top: 0, behavior: 'auto' });
@@ -97,32 +89,6 @@ export function ItemDetail({
     return () => observer.disconnect();
   }, [item.id]);
 
-  useEffect(() => {
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
-        if (lightboxSrc) {
-          setLightboxSrc(null);
-        } else {
-          handleClose();
-        }
-      }
-    }
-    function handleNativeBack(e: Event) {
-      e.preventDefault();
-      if (lightboxSrc) {
-        setLightboxSrc(null);
-      } else {
-        handleClose();
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('ccdplanet:back-request', handleNativeBack);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('ccdplanet:back-request', handleNativeBack);
-    };
-  }, [lightboxSrc]);
-
   const galleryImages = item.images.length > 0
     ? item.images
     : item.thumbnail
@@ -133,7 +99,7 @@ export function ItemDetail({
     setActiveImgIdx(idx);
     const el = trackRef.current;
     if (!el) return;
-    el.scrollTo({ left: idx * el.clientWidth, behavior: 'smooth' });
+    el.scrollTo({ left: idx * el.clientWidth, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   };
 
   const handleTrackScroll = () => {

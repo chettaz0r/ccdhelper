@@ -7,7 +7,7 @@
 <p align="center">
   Карманный Android-справочник для игроков <strong>CCDPLANET MTA</strong> и <strong>GTA V CCD</strong>.
   <br />
-  Версия <strong>1.3.14</strong> · Разработчик: <strong>chettaz0r1337</strong>
+  Версия <strong>1.4.0</strong> · <a href="./CHANGELOG.md">История изменений</a> · Разработчик: <strong>chettaz0r1337</strong>
 </p>
 
 <p align="center">

@@ -1,13 +1,12 @@
-import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useAnimatedClose } from '../lib/useAnimatedClose';
 import type { CatalogItem } from '../types/catalog';
-import { CloseIcon } from './Icons';
+import { CloseIcon, CrownIcon, DiamondIcon, TruckIcon } from './Icons';
 
 type CatalogEntry = {
   id: string;
   label: string;
-  icon: string;
+  icon: string | typeof CrownIcon;
   dealership: string;
   onlyLimited?: boolean;
 };
@@ -21,9 +20,9 @@ const CATALOG_ENTRIES: CatalogEntry[] = [
   { id: 'russia', label: 'Отечественные автомобили', icon: '/media/car_salon/russia_c.png', dealership: 'Отечественные автомобили' },
   { id: 'japan', label: 'Японские автомобили', icon: '/media/car_salon/japan_c.png', dealership: 'Японские автомобили' },
   { id: 'europe', label: 'Европейские автомобили', icon: '/media/car_salon/europe_c.png', dealership: 'Европейские авто' },
-  { id: 'elite', label: 'Автосалон элитных авто', icon: '/media/car_salon/elite_c.png', dealership: 'Элитные авто' },
-  { id: 'commerce', label: 'Коммерческий транспорт', icon: '/media/car_salon/commerce_c.png', dealership: 'Коммерческий транспорт' },
-  { id: 'limited', label: 'Ограниченная серия', icon: '/media/car_salon/limited_c.png', dealership: 'Все', onlyLimited: true },
+  { id: 'elite', label: 'Автосалон элитных авто', icon: CrownIcon, dealership: 'Элитные авто' },
+  { id: 'commerce', label: 'Коммерческий транспорт', icon: TruckIcon, dealership: 'Коммерческий транспорт' },
+  { id: 'limited', label: 'Ограниченная серия', icon: DiamondIcon, dealership: 'Все', onlyLimited: true },
 ];
 
 type CatalogModalProps = {
@@ -42,14 +41,6 @@ export function CatalogModal({
   onClose,
 }: CatalogModalProps) {
   const { isClosing, requestClose } = useAnimatedClose(onClose, 190);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') requestClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [requestClose]);
 
   const cars = items.filter((i) => i.category === 'car');
 
@@ -106,7 +97,11 @@ export function CatalogModal({
                 requestClose();
               }}
             >
-              <img className="salon-card__icon" src={entry.icon} alt="" />
+              {typeof entry.icon === 'string' ? (
+                <img className="salon-card__icon" src={entry.icon} alt="" />
+              ) : (
+                <entry.icon size={44} />
+              )}
               <span className="salon-card__label">{entry.label}</span>
               <span className="salon-card__count">{countFor(entry)}</span>
             </button>

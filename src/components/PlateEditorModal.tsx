@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   isValidRussianPlate,
@@ -53,14 +53,6 @@ export function PlateEditorModal({
   const isRussianType =
     type === 'RUSSIA' || type === 'RUSSIANOFLAG' || type === 'RUSSIANFLAG';
   const regionOptions = type === 'KZ' ? KZ_REGIONS : RUSSIAN_REGIONS;
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') requestClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [requestClose]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -207,7 +199,7 @@ export function PlateEditorModal({
               </p>
             ) : null}
             {error ? (
-              <p style={{ color: '#ff6b6b', fontSize: '0.82rem', marginTop: 6 }}>{error}</p>
+              <p style={{ color: 'var(--error-text)', fontSize: '0.82rem', marginTop: 6 }}>{error}</p>
             ) : null}
 
             <div style={{ marginTop: 10 }}>
@@ -250,7 +242,7 @@ export function PlateEditorModal({
               <button
                 type="button"
                 className="icon-btn"
-                style={{ borderColor: 'var(--bad)', color: '#ff6b6b', padding: '0 14px' }}
+                style={{ borderColor: 'var(--bad)', color: 'var(--error-text)', padding: '0 14px' }}
                 onClick={() => {
                   onDelete(initialPlate.id);
                   requestClose();

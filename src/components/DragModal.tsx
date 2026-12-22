@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import rawDrag from '../data/drag.json';
 import { useAnimatedClose } from '../lib/useAnimatedClose';
@@ -33,14 +33,6 @@ export function DragModal({ catalogItems, onSelectCar, onClose }: DragModalProps
   const [query, setQuery] = useState('');
   const [serverFilter, setServerFilter] = useState('Все');
   const { isClosing, requestClose } = useAnimatedClose(onClose, 190);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') requestClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [requestClose]);
 
   const filteredCars = useMemo(() => {
     const q = query.trim().toLowerCase();

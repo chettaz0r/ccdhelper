@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CCD_MTA_UPDATES, type CcdMtaUpdateEntry } from '../data/ccdMtaUpdates';
 import { matchesCatalogSearch } from '../lib/searchAliases';
@@ -19,14 +19,6 @@ export function UpdateHistoryModal({ onClose }: UpdateHistoryModalProps) {
     '4.8': true,
   });
   const { isClosing, requestClose } = useAnimatedClose(onClose, 190);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') requestClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [requestClose]);
 
   const filteredUpdates = useMemo(() => {
     const q = query.trim();

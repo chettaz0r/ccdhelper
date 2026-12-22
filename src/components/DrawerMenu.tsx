@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { APP_VERSION } from '../lib/appUpdate';
 import { THEME_OPTIONS, type ThemeMode } from '../lib/theme';
 import { useAnimatedClose } from '../lib/useAnimatedClose';
 import {
@@ -46,22 +46,6 @@ export function DrawerMenu({
 }: DrawerMenuProps) {
   const { isClosing, requestClose } = useAnimatedClose(onClose, 200);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') requestClose();
-    };
-    const onNativeBack = (e: Event) => {
-      e.preventDefault();
-      requestClose();
-    };
-    window.addEventListener('keydown', onKey);
-    window.addEventListener('ccdplanet:drawer-back', onNativeBack);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      window.removeEventListener('ccdplanet:drawer-back', onNativeBack);
-    };
-  }, [requestClose]);
-
   const pickAction = (action: () => void) => {
     onClose();
     action();
@@ -93,7 +77,7 @@ export function DrawerMenu({
                 {server === 'gtav' ? 'GTA V CCD' : 'CCDPLANET MTA'}
               </div>
               <div className="drawer-brand__sub">
-                {server === 'gtav' ? 'Раздел ЗБТ · v1.3.14' : `База: ${totalItems} поз. · v1.3.14`}
+                {server === 'gtav' ? 'GTA V CCD' : `База: ${totalItems} поз.`} · v{APP_VERSION}
               </div>
             </div>
           </div>

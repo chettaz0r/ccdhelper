@@ -33,6 +33,7 @@
   --warn: #e2b203;
   --warn-soft: rgba(226, 178, 3, 0.14);
   --bad: #d70016;
+  --error-text: #ff6b6b;
   --bad-soft: rgba(215, 0, 22, 0.18);
 
   /* Typography */
@@ -46,8 +47,11 @@
   --radius-lg: 12px;
 
   /* Timing */
-  --motion-ease-out: cubic-bezier(0.32, 0.72, 0, 1);
-  --motion-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --motion-ease-out: cubic-bezier(0.22, 0.8, 0.2, 1);
+  --motion-ease-exit: cubic-bezier(0.4, 0, 0.8, 0.4);
+  --motion-ease-shift: cubic-bezier(0.3, 0, 0.15, 1);
+  --motion-enter: 300ms;
+  --motion-release: 230ms;
 
   /* Spacing & Layout */
   --nav-height: 64px;
@@ -85,6 +89,7 @@
   --warn: #a67c00;
   --warn-soft: rgba(166, 124, 0, 0.12);
   --bad: #c9182b;
+  --error-text: var(--bad);
   --bad-soft: rgba(201, 24, 43, 0.12);
 
   color-scheme: light;
@@ -179,7 +184,8 @@ select {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
+    animation: none !important;
+    transition-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
